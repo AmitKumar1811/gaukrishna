@@ -62,7 +62,7 @@ function TrackOrderContent() {
         const displayOrderRef =
             order.customOrderId ||
             order.referenceNo ||
-            order.razorpayOrderId ||
+            order.cashfreeOrderId ||
             (resolvedOrderId ? resolvedOrderId.slice(-6) : waybill || '')
 
         return (

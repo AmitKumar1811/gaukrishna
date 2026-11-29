@@ -53,7 +53,7 @@ export default function OrderDetailsPage() {
             minute: '2-digit',
         })
         : 'Unknown Date'
-    const displayOrderId = order.customOrderId ? `#${order.customOrderId}` : (order.razorpayOrderId || `#ORD-${order._id?.slice(-6) || '0000'}`)
+    const displayOrderId = order.customOrderId ? `#${order.customOrderId}` : (order.cashfreeOrderId || `#ORD-${order._id?.slice(-6) || '0000'}`)
     const waybill = order.delhiveryWaybill || order.shipmentWaybill
     const isCod = String(order.paymentMethod || '').toUpperCase() === 'COD'
     const paymentStatusRaw = String(order.paymentStatus || 'pending').toLowerCase()
@@ -197,10 +197,10 @@ export default function OrderDetailsPage() {
                                             <span className="text-gray-500">Waybill / Tracking ID</span>
                                             <span className="text-gray-900 font-medium">{waybill || 'Not assigned yet'}</span>
                                         </div>
-                                        {order.razorpayPaymentId && (
+                                        {order.cashfreePaymentId && (
                                             <div className="flex justify-between gap-2">
                                                 <span className="text-gray-500">Payment ID</span>
-                                                <span className="text-gray-900 font-mono text-xs">{order.razorpayPaymentId}</span>
+                                                <span className="text-gray-900 font-mono text-xs">{order.cashfreePaymentId}</span>
                                             </div>
                                         )}
 

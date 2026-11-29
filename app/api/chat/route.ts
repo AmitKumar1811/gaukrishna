@@ -144,10 +144,10 @@ export async function POST(req: NextRequest) {
     }
 
     // 4. COD & Payment Methods
-    if (/\b(cod|cash on delivery|pay on delivery|payment|razorpay|upi)\b/i.test(lower)) {
+    if (/\b(cod|cash on delivery|pay on delivery|payment|cashfree|upi)\b/i.test(lower)) {
       return NextResponse.json({
         reply:
-          'Yes! We support both:\n• **Cash on Delivery (COD):** Pay cash or UPI at delivery (+₹50 COD charge).\n• **Online Payment:** UPI, Cards & Netbanking via Razorpay (no extra COD fee).',
+          'Yes! We support both:\n• **Cash on Delivery (COD):** Pay cash or UPI at delivery (+₹50 COD charge).\n• **Online Payment:** UPI, Cards & Netbanking via Cashfree (no extra COD fee).',
         links: [{ label: 'Go to Checkout', href: '/checkout' }],
       })
     }

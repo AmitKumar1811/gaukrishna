@@ -120,6 +120,7 @@ function CheckoutForm() {
   const [buyNowProduct, setBuyNowProduct] = useState<any>(null)
   const [isLoadingBuyNow, setIsLoadingBuyNow] = useState(false)
   const [buyNowError, setBuyNowError] = useState('')
+  const [verifyingRedirectPayment, setVerifyingRedirectPayment] = useState(false)
 
   useEffect(() => {
     if (!hasValidAuthToken()) {
@@ -130,6 +131,48 @@ function CheckoutForm() {
     }
     setAuthChecked(true)
   }, [router, searchParams])
+
+  useEffect(() => {
+    const cfOrderId = searchParams?.get('cf_order_id')
+    if (!authChecked || !cfOrderId || verifyingRedirectPayment || orderPlaced) return
+
+    let active = true
+    setVerifyingRedirectPayment(true)
+    setPaymentLoading(true)
+    setCheckoutError('')
+
+    verifyPayment({ orderId: cfOrderId })
+      .then((verifyResult) => {
+        if (!active) return
+        const wasBuyNow = typeof window !== 'undefined' && sessionStorage.getItem('cf_buy_now') === 'true'
+        if (!wasBuyNow) {
+          clearCart()
+        }
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('cf_buy_now')
+        }
+        clearStoredCoupon()
+        setOrderPlaced(true)
+        const resolvedOrderId =
+          verifyResult?.order?.customOrderId ||
+          verifyResult?.order?._id ||
+          cfOrderId
+        const paidTotal = verifyResult?.order?.totalAmount ?? ''
+        router.replace(`/order-success?orderId=${encodeURIComponent(resolvedOrderId)}&total=${paidTotal}`)
+      })
+      .catch((err: any) => {
+        if (!active) return
+        const msg = err?.response?.data?.message || err?.message || 'Payment verification failed.'
+        setCheckoutError(msg)
+        toast.error(msg)
+        setVerifyingRedirectPayment(false)
+        setPaymentLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [authChecked, searchParams, router, clearCart, orderPlaced, verifyingRedirectPayment])
 
   useEffect(() => {
     if (!authChecked) return
@@ -593,74 +636,65 @@ function CheckoutForm() {
         return
       }
 
-      const orderRes = await createPaymentOrder(appOrderId)
-      const rpOrderId = orderRes?.data?.id || orderRes?.data?.orderId || orderRes?.id || orderRes?.orderId
-      const rpAmount = orderRes?.data?.amount || orderRes?.amount
-      const rpCurrency = orderRes?.data?.currency || orderRes?.currency || 'INR'
+      const returnUrl = typeof window !== 'undefined'
+        ? `${window.location.origin}/checkout?cf_order_id={order_id}`
+        : undefined
+      const orderRes = await createPaymentOrder(appOrderId, returnUrl)
+      const cfOrderId = orderRes?.data?.orderId || orderRes?.orderId
+      const paymentSessionId = orderRes?.data?.paymentSessionId || orderRes?.paymentSessionId
+      const cashfreeModeRaw =
+        orderRes?.data?.mode ||
+        orderRes?.mode ||
+        process.env.NEXT_PUBLIC_CASHFREE_ENV ||
+        'sandbox'
+      const cashfreeMode = cashfreeModeRaw === 'production' ? 'production' : 'sandbox'
 
-      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || orderRes?.data?.key || orderRes?.key || ''
-      if (!razorpayKey) {
-        throw new Error('Payment gateway key is not configured')
-      }
-      if (!rpOrderId || !rpAmount) {
-        throw new Error('Failed to initialize payment order')
+      if (!cfOrderId || !paymentSessionId) {
+        throw new Error('Failed to initialize Cashfree payment session')
       }
 
-      const loadRazorpay = () =>
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('cf_buy_now', isBuyNow ? 'true' : 'false')
+      }
+
+      const loadCashfree = () =>
         new Promise<void>((resolve, reject) => {
           if (typeof window === 'undefined') return reject(new Error('window undefined'))
-          if ((window as any).Razorpay) return resolve()
+          if ((window as any).Cashfree) return resolve()
           const script = document.createElement('script')
-          script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+          script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'
+          script.async = true
           script.onload = () => resolve()
-          script.onerror = () => reject(new Error('Failed to load Razorpay checkout SDK'))
+          script.onerror = () => reject(new Error('Failed to load Cashfree checkout SDK'))
           document.body.appendChild(script)
         })
 
-      await loadRazorpay()
+      await loadCashfree()
 
-      let verifyResult: any = null
-      await new Promise<void>((resolve, reject) => {
-        const RazorpayCtor = (window as any).Razorpay
-        if (typeof RazorpayCtor !== 'function') {
-          reject(new Error('Payment gateway failed to initialize'))
-          return
-        }
-        const rzp = new RazorpayCtor({
-          key: razorpayKey,
-          amount: rpAmount,
-          currency: rpCurrency,
-          name: 'Gau Krishna',
-          description: 'Order Payment',
-          order_id: rpOrderId,
-          handler: async (response: any) => {
-            try {
-              verifyResult = await verifyPayment({
-                razorpay_order_id: response?.razorpay_order_id || rpOrderId,
-                razorpay_payment_id: response?.razorpay_payment_id,
-                razorpay_signature: response?.razorpay_signature,
-              })
-              resolve()
-            } catch (err) {
-              console.error('Payment verification failed', err)
-              reject(err)
-            }
-          },
-          modal: {
-            ondismiss: () => {
-              reject(new Error('Payment cancelled by user. Please try again.'))
-            },
-          },
-          prefill: {
-            name: normalizedAddress.name,
-            email: formData.email || selectedAddress.email || '',
-            contact: normalizedAddress.phone,
-          },
-          theme: { color: '#1a5f48' },
-        })
-        rzp.on('payment.failed', (resp: any) => reject(resp?.error || new Error('Payment failed')))
-        rzp.open()
+      const CashfreeFactory = (window as any).Cashfree
+      if (typeof CashfreeFactory !== 'function') {
+        throw new Error('Cashfree SDK failed to initialize')
+      }
+
+      const cashfree = CashfreeFactory({ mode: cashfreeMode })
+      const checkoutResult = await cashfree.checkout({
+        paymentSessionId,
+        redirectTarget: '_modal',
       })
+
+      if (checkoutResult?.error) {
+        throw new Error(checkoutResult.error.message || 'Payment failed or cancelled')
+      }
+
+      if (checkoutResult?.redirect) {
+        return
+      }
+
+      if (!checkoutResult?.paymentDetails) {
+        throw new Error('Payment cancelled by user. Please try again.')
+      }
+
+      const verifyResult = await verifyPayment({ orderId: cfOrderId })
 
       const orderId =
         verifyResult?.order?.customOrderId ||
@@ -668,6 +702,9 @@ function CheckoutForm() {
         resData?.order?.customOrderId ||
         appOrderId ||
         'ORDER'
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('cf_buy_now')
+      }
       if (!isBuyNow) {
         clearCart()
       }
@@ -1032,7 +1069,7 @@ function CheckoutForm() {
                           <span className="font-semibold text-sm text-foreground">Online Payment</span>
                           {paymentMethod === 'PREPAID' && <Check className="h-4 w-4 text-primary shrink-0" />}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">UPI, Cards, Netbanking via Razorpay</p>
+                        <p className="text-xs text-muted-foreground mt-1">UPI, Cards, Netbanking via Cashfree</p>
                       </div>
                     </button>
 

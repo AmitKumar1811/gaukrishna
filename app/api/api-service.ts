@@ -126,9 +126,9 @@ export const buyNow = async (data: { productId: string; quantity: number; addres
     }
 };
 
-export const createPaymentOrder = async (orderId: string) => {
+export const createPaymentOrder = async (orderId: string, returnUrl?: string) => {
     try {
-        const response = await apiClient.post(`${PAYMENTS}/create-order`, { orderId });
+        const response = await apiClient.post(`${PAYMENTS}/create-order`, { orderId, ...(returnUrl ? { returnUrl } : {}) });
         return response.data;
     } catch (error) {
         console.error("❌ Error creating payment order:", error);
@@ -136,7 +136,7 @@ export const createPaymentOrder = async (orderId: string) => {
     }
 };
 
-export const verifyPayment = async (data: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+export const verifyPayment = async (data: { orderId: string }) => {
     try {
         const response = await apiClient.post(`${PAYMENTS}/verify`, data);
         return response.data;
