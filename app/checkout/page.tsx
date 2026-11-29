@@ -437,13 +437,11 @@ function CheckoutForm() {
     const payload = {
       name: formData.name.trim(),
       type: formData.type || 'Home',
-      email: formData.email.trim(),
       phone: normalizeIndianPhone(formData.phone),
       addressLine1: formData.addressLine1.trim(),
       addressLine2: formData.addressLine2.trim(),
       city: formData.city.trim(),
       state: formData.state.trim(),
-      country: formData.country.trim() || 'India',
       pincode: pincodeDigits,
     }
     try {
@@ -548,7 +546,6 @@ function CheckoutForm() {
       city: selectedAddress.city || '',
       state: selectedAddress.state || '',
       pincode: selectedAddress.pincode || '',
-      ...(selectedAddress.email || formData.email ? { email: selectedAddress.email || formData.email } : {}),
     }
 
     setPlacingOrder(true)
@@ -930,13 +927,6 @@ function CheckoutForm() {
                       {addressError && (
                         <p className="text-sm text-destructive">{addressError}</p>
                       )}
-                      <Input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                      />
                       <div>
                         <IndianPhoneInput
                           id="checkout-phone"
