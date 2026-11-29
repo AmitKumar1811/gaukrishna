@@ -350,12 +350,6 @@ function ProductTile({ product }: { product: DisplayProduct }) {
           <h3 className="font-serif text-[15px] leading-tight font-bold text-gray-900 line-clamp-2 h-[40px] hover:underline">{product.name}</h3>
         </Link>
 
-        <div className="flex items-center gap-1">
-          <Star className="h-3.5 w-3.5 text-yellow-500 fill-yellow-500" />
-          <span className="text-sm font-bold text-gray-900">{product.rating}</span>
-          <span className="text-xs text-gray-500">({product.reviews} reviews)</span>
-        </div>
-
         <div className="flex items-end justify-between mt-auto pt-2">
           <div className="flex flex-col">
             <span className="text-xs text-gray-400 line-through">₹{product.originalPrice.toLocaleString()}</span>

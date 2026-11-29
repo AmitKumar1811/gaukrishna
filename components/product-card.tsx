@@ -1,6 +1,6 @@
 'use client'
 
-import { Star, Minus, Plus } from 'lucide-react'
+import { Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { toast } from 'sonner'
@@ -55,13 +55,13 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <div className="group flex flex-col rounded-xl border border-gray-200 bg-white overflow-hidden shadow-[0_10px_25px_rgba(0,0,0,0.05)] hover:-translate-y-1 transition-transform duration-300">
-      <Link href={`/products/${product.slug}`} className="relative overflow-hidden bg-[#f6f6f6] aspect-square block">
+      <Link href={`/products/${product.slug}`} className="relative overflow-hidden bg-white aspect-square block">
         <Image
           src={product.image || '/placeholder.svg'}
           alt={product.name}
           fill
           sizes="(min-width: 1024px) 320px, 60vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          className="object-contain object-center p-2 group-hover:scale-105 transition-transform duration-300"
           priority={false}
         />
 
@@ -93,26 +93,6 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.name}
           </h3>
         </Link>
-
-        {/* Rating */}
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-0.5">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                size={14}
-                className={
-                  i < Math.floor(product.rating)
-                    ? 'fill-secondary text-secondary'
-                    : 'text-gray-300'
-                }
-              />
-            ))}
-          </div>
-          <span className="text-xs text-gray-500">
-            {product.rating} ({product.reviews.toLocaleString()})
-          </span>
-        </div>
 
         {/* Price and Add to Cart (Pushed to bottom) */}
         <div className="flex items-center justify-between mt-auto pt-2">

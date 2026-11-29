@@ -4,7 +4,7 @@ import { Footer } from '@/components/footer'
 import { Product, mapApiProductToProduct } from '@/lib/products'
 import { useCart } from '@/lib/cart-context'
 import { Button } from '@/components/ui/button'
-import { Star, Check, Minus, Plus } from 'lucide-react'
+import { Check, Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
@@ -249,24 +249,6 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h1 className="text-3xl font-bold text-primary mb-2 break-words">{product.name}</h1>
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="flex items-center gap-1">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          size={16}
-                          className={
-                            i < Math.floor(product.rating)
-                              ? 'fill-secondary text-secondary'
-                              : 'text-muted'
-                          }
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm text-muted-foreground">
-                      {product.rating} ({product.reviews.toLocaleString()} reviews)
-                    </span>
-                  </div>
                 </div>
               </div>
 
