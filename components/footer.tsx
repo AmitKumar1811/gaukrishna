@@ -55,8 +55,22 @@ export function Footer() {
             />
           </Link>
           <div className="text-xs text-white/80 space-y-1 max-w-xs">
-            <p>Corporate Office - Dhingsara , Fatehabad</p>
-            <p>Registered Office - Main Bus stand Dhingasara</p>
+            <p className="font-semibold text-[#dcf0e8]">Shree Ram Rasoi Enterprises</p>
+            <p>Proprietor: SAROJ</p>
+            <p>Corporate Office - Dhingsara, Fatehabad</p>
+            <p>Registered Office - Main Bus Stand, Dhingsara</p>
+            <p>
+              Phone:{' '}
+              <a href="tel:+919306411311" className="underline text-white hover:text-[#dcf0e8]">
+                +91 9306411311
+              </a>
+            </p>
+            <p>
+              Email:{' '}
+              <a href="mailto:sramrasoienterprises@gmail.com" className="underline text-white hover:text-[#dcf0e8]">
+                sramrasoienterprises@gmail.com
+              </a>
+            </p>
             <p className="pt-1">
               Grievance Officer: <span className="underline cursor-pointer font-medium text-white">Amit Suthar</span>
             </p>
@@ -78,9 +92,23 @@ export function Footer() {
                   sizes="220px"
                 />
               </Link>
-              <div className="text-sm text-white/80 space-y-1">
-                <p>Corporate Office - Dhingsara , Fatehabad</p>
-                <p>Registered Office - Main Bus stand Dhingasara</p>
+              <div className="text-sm text-white/80 space-y-1.5">
+                <p className="font-semibold text-[#dcf0e8]">Shree Ram Rasoi Enterprises</p>
+                <p>Proprietor: SAROJ</p>
+                <p>Corporate Office - Dhingsara, Fatehabad</p>
+                <p>Registered Office - Main Bus Stand, Dhingsara</p>
+                <p>
+                  Phone:{' '}
+                  <a href="tel:+919306411311" className="hover:text-[#dcf0e8] underline underline-offset-2 text-white">
+                    +91 9306411311
+                  </a>
+                </p>
+                <p>
+                  Email:{' '}
+                  <a href="mailto:sramrasoienterprises@gmail.com" className="hover:text-[#dcf0e8] underline underline-offset-2 text-white">
+                    sramrasoienterprises@gmail.com
+                  </a>
+                </p>
               </div>
               <p className="text-sm text-white/80">
                 Grievance Redressal Officer: <span className="underline cursor-pointer font-medium text-white">Amit Suthar</span>
@@ -160,9 +188,9 @@ export function Footer() {
                   <Instagram size={18} />
                 </a>
                 <a
-                  href="mailto:gaukrishnaenterprises@gmail.com"
+                  href="mailto:sramrasoienterprises@gmail.com"
                   className="bg-[#d0c689] p-2.5 rounded-full text-[#1a5f48] hover:scale-110 transition-transform shadow-sm"
-                  aria-label="Email gaukrishnaenterprises@gmail.com"
+                  aria-label="Email sramrasoienterprises@gmail.com"
                 >
                   <Mail size={18} />
                 </a>
@@ -172,9 +200,16 @@ export function Footer() {
 
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="border-t border-white/10 mt-10 md:mt-14 pt-8 text-center text-xs text-white/60">
-          <p>Copyright © 2026, Gau Krishna Farm Technologies Pvt. Ltd. All rights reserved.</p>
+        {/* Bottom Copyright & Ownership */}
+        <div className="border-t border-white/10 mt-10 md:mt-14 pt-8 text-center text-xs text-white/75 space-y-1.5">
+          <p>
+            Owned &amp; Operated by <strong className="text-white">SHREE RAM RASOI ENTERPRISES</strong> (Proprietor: <strong className="text-white">SAROJ</strong>)
+          </p>
+          <p className="text-white/60">
+            Contact: <a href="tel:+919306411311" className="hover:text-white underline">9306411311</a> |{' '}
+            <a href="mailto:sramrasoienterprises@gmail.com" className="hover:text-white underline">sramrasoienterprises@gmail.com</a>
+          </p>
+          <p className="text-white/60">Copyright © 2026, Shree Ram Rasoi Enterprises. All rights reserved.</p>
         </div>
       </div>
     </footer>
