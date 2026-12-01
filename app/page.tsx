@@ -2,13 +2,9 @@ import type { Metadata } from 'next'
 import { AnimatedHero } from '@/components/homepage/animated-hero'
 import { Categories } from '@/components/categories'
 import { StatsSection } from '@/components/homepage/stats-section'
-import { FeaturesModern } from '@/components/homepage/features-modern'
-import { IngredientsModern } from '@/components/homepage/ingredients-modern'
-import { QualityModern } from '@/components/homepage/quality-modern'
 import { CertificationsBanner } from '@/components/homepage/certifications-banner'
-import { TestimonialsModern } from '@/components/homepage/testimonials-modern'
 import { SeoFaqSection } from '@/components/homepage/seo-faq-section'
-import { CTASection } from '@/components/homepage/cta-section'
+import { InstaReelsSection } from '@/components/homepage/insta-reels-section'
 import { Footer } from '@/components/footer'
 
 export const metadata: Metadata = {
@@ -53,13 +49,9 @@ export default function Page() {
         <AnimatedHero />
         <Categories />
         <StatsSection />
-        <FeaturesModern />
-        <IngredientsModern />
-        <QualityModern />
         <CertificationsBanner />
-        <TestimonialsModern />
         <SeoFaqSection />
-        <CTASection />
+        <InstaReelsSection />
       </main>
       <Footer />
     </div>

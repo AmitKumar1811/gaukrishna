@@ -323,13 +323,13 @@ function ProductTile({ product }: { product: DisplayProduct }) {
         </div>
       )}
 
-      <Link href={`/products/${product.slug}`} className="relative aspect-square w-full bg-white overflow-hidden group-hover:bg-gray-50 transition-colors block">
+      <Link href={`/products/${product.slug}`} className="relative aspect-square w-full bg-white overflow-hidden block">
         <Image
           src={product.image}
           alt={product.name}
           sizes="(min-width: 1024px) 280px, 100vw"
           fill
-          className="object-contain object-center transition-transform duration-500 group-hover:scale-105"
+          className="object-contain object-center p-3 transition-transform duration-500 group-hover:scale-105"
         />
       </Link>
 
@@ -347,7 +347,7 @@ function ProductTile({ product }: { product: DisplayProduct }) {
         </div>
 
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-serif text-[15px] leading-tight font-bold text-gray-900 line-clamp-2 h-[40px] hover:underline">{product.name}</h3>
+          <h3 className="font-serif text-[15px] leading-[1.6] font-bold text-gray-900 line-clamp-2 min-h-[48px] hover:underline">{product.name}</h3>
         </Link>
 
         <div className="flex items-end justify-between mt-auto pt-2">

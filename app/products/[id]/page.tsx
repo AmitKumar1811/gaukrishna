@@ -200,9 +200,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
           </div>
           <div className="grid min-w-0 grid-cols-1 md:grid-cols-2 gap-8 mb-12">
             {/* Product Image */}
-            <div className="min-w-0 flex flex-col gap-4">
+            <div className="min-w-0 flex flex-col items-center gap-4">
               <div 
-                className="relative flex items-center justify-center rounded-lg overflow-hidden h-[400px] sm:h-[500px] cursor-crosshair bg-muted p-4"
+                className="relative flex w-fit max-w-full items-center justify-center rounded-xl overflow-hidden cursor-crosshair bg-white border border-gray-100 shadow-sm"
                 onMouseEnter={() => setIsZoomed(true)}
                 onMouseLeave={() => {
                   setIsZoomed(false)
@@ -217,17 +217,17 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                     e.currentTarget.onerror = null;
                     e.currentTarget.src = "/placeholder.svg";
                   }}
-                  className={`w-full h-full object-contain object-center transition-transform duration-100 ease-out pointer-events-none ${isZoomed ? 'scale-[2]' : 'scale-100'}`}
+                  className={`block w-auto max-w-full min-h-[280px] sm:min-h-[360px] max-h-[440px] sm:max-h-[540px] object-contain object-center transition-transform duration-100 ease-out pointer-events-none ${isZoomed ? 'scale-[2]' : 'scale-100'}`}
                   style={isZoomed ? zoomStyle : {}}
                 />
               </div>
               {product.images && product.images.length > 1 && (
-                <div className="flex gap-4 overflow-x-auto pb-2">
+                <div className="flex w-full justify-center gap-3 overflow-x-auto pb-2">
                   {product.images.map((img, idx) => (
                     <button 
                       key={idx} 
                       onClick={() => setProduct({...product, image: img})} 
-                      className={`w-20 h-20 flex-shrink-0 border-2 rounded-lg overflow-hidden transition-colors ${product.image === img ? 'border-primary' : 'border-transparent hover:border-primary/50'}`}
+                      className={`w-20 h-20 flex-shrink-0 bg-white border-2 rounded-lg overflow-hidden transition-colors ${product.image === img ? 'border-primary' : 'border-gray-200 hover:border-primary/50'}`}
                     >
                       <img 
                         src={img} 

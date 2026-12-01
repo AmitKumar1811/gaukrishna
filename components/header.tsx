@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ShoppingCart, Search, User, Menu, X, LogOut } from 'lucide-react'
+import { ShoppingCart, Search, User, Menu, X, LogOut, Phone, Mail, Facebook, Instagram } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/lib/cart-context'
@@ -53,6 +53,59 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-gray-100/80 shadow-sm transition-all duration-300">
+      {/* Top Info Bar */}
+      <div className="bg-[#1a5f48] text-white border-b border-white/10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div className="flex items-center flex-wrap gap-x-3 gap-y-1 min-w-0">
+            <a
+              href="tel:+919306411311"
+              className="inline-flex items-center gap-1.5 text-white/95 hover:text-[#dcf0e8] transition-colors whitespace-nowrap"
+            >
+              <Phone className="h-3 w-3 shrink-0" />
+              <span>+91 9306411311</span>
+            </a>
+            <span className="text-white/40 hidden sm:inline">|</span>
+            <a
+              href="mailto:sramrasoienterprises@gmail.com"
+              className="inline-flex items-center gap-1.5 text-white/95 hover:text-[#dcf0e8] transition-colors truncate"
+            >
+              <Mail className="h-3 w-3 shrink-0" />
+              <span className="truncate">sramrasoienterprises@gmail.com</span>
+            </a>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-3.5 shrink-0">
+            <Link
+              href="/track-order"
+              className="text-white/90 hover:text-[#dcf0e8] transition-colors font-medium whitespace-nowrap"
+            >
+              Track Order
+            </Link>
+            <span className="text-white/30">|</span>
+            <div className="flex items-center gap-2.5">
+              <a
+                href="https://www.facebook.com/ram.rasoi.2025"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/90 hover:text-[#dcf0e8] transition-colors"
+                aria-label="Facebook"
+              >
+                <Facebook className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href="https://www.instagram.com/ram_rasoi_chywanprash/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/90 hover:text-[#dcf0e8] transition-colors"
+                aria-label="Instagram"
+              >
+                <Instagram className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-6">
 
