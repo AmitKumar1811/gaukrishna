@@ -53,35 +53,29 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-gray-100/80 shadow-sm transition-all duration-300">
-      {/* Top promo banner */}
-      <div className="bg-[#0f6845] text-white py-2 text-center text-xs sm:text-sm font-semibold tracking-wide shadow-inner">
-        Pure Desi Ghee &amp; Oils At 15% OFF | Use Code: <span className="underline decoration-white/40 underline-offset-2">PURE15</span>
-      </div>
-
-      {/* Main navbar */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 sm:h-20 items-center justify-between gap-3 sm:gap-6">
-          
+        <div className="flex h-16 sm:h-20 items-center justify-between gap-2 sm:gap-6">
+
           {/* Left section: Mobile Menu + Logo */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="lg:hidden p-2 hover:bg-gray-100/80 rounded-xl transition-colors text-[#1a5f48]"
+              className="lg:hidden shrink-0 p-2 hover:bg-gray-100/80 rounded-xl transition-colors text-[#1a5f48]"
               aria-label="Toggle Navigation Menu"
             >
               {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
 
             {/* Logo */}
-            <Link href="/" className="shrink-0 group flex items-center relative h-12 sm:h-16 md:h-18 w-36 sm:w-48 md:w-56 overflow-hidden">
+            <Link href="/" className="shrink-0 group flex items-center relative h-12 w-40 sm:h-16 sm:w-52 md:w-56 overflow-hidden">
               <Image
                 src="/logo1.png"
                 alt="Gau Krishna Logo"
                 fill
                 priority
-                className="object-contain scale-[2.1] sm:scale-[2.3] origin-center transition-transform duration-300 group-hover:scale-[2.4]"
-                sizes="(max-width: 768px) 150px, 220px"
+                className="object-contain scale-[1.8] sm:scale-[1.9] origin-center transition-transform duration-300 group-hover:scale-[2]"
+                sizes="(max-width: 640px) 160px, 224px"
               />
             </Link>
           </div>
@@ -101,12 +95,12 @@ export function Header() {
 
           {/* Right Action Icons & Buttons */}
           <div className="flex items-center gap-1.5 sm:gap-3">
-            
-            {/* Search Input / Icon */}
+
+            {/* Search Input / Icon (Hidden on mobile header) */}
             {isSearchOpen ? (
               <form
                 onSubmit={handleSearch}
-                className="absolute inset-x-4 top-full mt-2 bg-white/95 backdrop-blur-md border border-gray-200 p-3 rounded-2xl shadow-xl z-50 lg:static lg:block lg:w-auto lg:shadow-none lg:border-none lg:p-0"
+                className="hidden md:block absolute inset-x-4 top-full mt-2 bg-white/95 backdrop-blur-md border border-gray-200 p-3 rounded-2xl shadow-xl z-50 lg:static lg:w-auto lg:shadow-none lg:border-none lg:p-0"
               >
                 <div className="relative flex items-center">
                   <input
@@ -129,7 +123,7 @@ export function Header() {
             ) : (
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="p-2 sm:p-2.5 hover:bg-gray-100/80 rounded-xl transition-colors text-gray-700 hover:text-[#1a5f48]"
+                className="hidden md:inline-flex p-2 sm:p-2.5 hover:bg-gray-100/80 rounded-xl transition-colors text-gray-700 hover:text-[#1a5f48]"
                 aria-label="Search products"
                 title="Search"
               >
@@ -137,10 +131,10 @@ export function Header() {
               </button>
             )}
 
-            {/* Shopping Cart Button */}
+            {/* Shopping Cart Button (Hidden on mobile header) */}
             <Link
               href="/cart"
-              className="relative p-2 sm:p-2.5 hover:bg-gray-100/80 rounded-xl transition-colors text-gray-700 hover:text-[#1a5f48]"
+              className="hidden md:inline-flex relative p-2 sm:p-2.5 hover:bg-gray-100/80 rounded-xl transition-colors text-gray-700 hover:text-[#1a5f48]"
               aria-label="Shopping cart"
               title="Cart"
             >
@@ -199,6 +193,18 @@ export function Header() {
         {/* Mobile Navigation Drawer */}
         {isMenuOpen && (
           <nav className="lg:hidden border-t border-gray-100 py-4 flex flex-col gap-1 bg-white animate-fade-in">
+            <form onSubmit={(e) => { handleSearch(e); setIsMenuOpen(false); }} className="px-4 pb-3 md:hidden">
+              <div className="relative flex items-center">
+                <Search className="h-4 w-4 text-gray-400 absolute left-3" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search products..."
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#1a5f48] focus:bg-white"
+                />
+              </div>
+            </form>
             {navLinks.map((link) => (
               <Link
                 key={link.name}
@@ -209,6 +215,16 @@ export function Header() {
                 {link.name}
               </Link>
             ))}
+            <Link
+              href="/cart"
+              className="md:hidden px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50 hover:text-[#1a5f48] rounded-xl transition-colors flex items-center justify-between"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <span>Cart</span>
+              {totalItems > 0 && (
+                <span className="px-2 py-0.5 text-xs bg-[#1a5f48] text-white rounded-full font-bold">{totalItems}</span>
+              )}
+            </Link>
             {!isAuthenticated && (
               <Link
                 href="/login"
