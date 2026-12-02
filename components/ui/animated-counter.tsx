@@ -13,28 +13,30 @@ interface AnimatedCounterProps {
 
 export function AnimatedCounter({
   end,
-  duration = 2000,
+  duration = 1600,
   suffix = '',
   prefix = '',
   className,
 }: AnimatedCounterProps) {
   const ref = useRef<HTMLSpanElement>(null)
   const isInView = useInView(ref, { once: true, margin: '-40px' })
-  const [count, setCount] = useState(0)
+  // Initialize at `end` so SSR HTML and initial paint never expose `0+` or `0%` to crawlers
+  const [count, setCount] = useState(end)
+  const hasAnimatedRef = useRef(false)
 
   useEffect(() => {
-    if (!isInView) return
+    if (!isInView || hasAnimatedRef.current) return
+    hasAnimatedRef.current = true
 
+    const startVal = Math.max(1, Math.floor(end * 0.8))
     let startTime: number | null = null
     let animationFrame: number
 
     const animate = (timestamp: number) => {
       if (!startTime) startTime = timestamp
       const progress = Math.min((timestamp - startTime) / duration, 1)
-
-      // Ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3)
-      setCount(Math.floor(eased * end))
+      setCount(Math.round(startVal + eased * (end - startVal)))
 
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate)
@@ -44,7 +46,6 @@ export function AnimatedCounter({
     }
 
     animationFrame = requestAnimationFrame(animate)
-
     return () => cancelAnimationFrame(animationFrame)
   }, [isInView, end, duration])
 

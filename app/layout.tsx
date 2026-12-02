@@ -10,11 +10,39 @@ import { Analytics } from "@vercel/analytics/next"
 const _geist = Geist({ subsets: ['latin'] })
 const _geistMono = Geist_Mono({ subsets: ['latin'] })
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE_URL}/#organization`,
+  name: 'Gau Krishna',
+  legalName: 'Shree Ram Rasoi Enterprises',
+  alternateName: ['Ram Rasoi', 'Shree Ram Rasoi', 'Ram Rasoi Chyawanprash', 'Gaukrishna', 'Shree Ram Rasoi Enterprises'],
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo1.png`,
+  email: 'sramrasoienterprises@gmail.com',
+  telephone: '+91-9306411311',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Main Bus Stand, Dhingsara',
+    addressLocality: 'Fatehabad',
+    addressRegion: 'Haryana',
+    postalCode: '125053',
+    addressCountry: 'IN',
+  },
+  sameAs: [
+    'https://www.facebook.com/ram.rasoi.2025',
+    'https://www.instagram.com/ram_rasoi_chywanprash/',
+    'https://www.facebook.com/rajpalsuthar.dhingsara',
+  ],
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://gaukrishna.in'),
-  title: 'Gau Krishna (Ram Rasoi) - A2 Desi Cow Ghee, Kesar Yukt Chyawanprash & Wood-Pressed Oils',
+  metadataBase: new URL(SITE_URL),
+  title: 'Gau Krishna (Ram Rasoi) - A2 Bilona Ghee & Kesar Chyawanprash',
   description:
-    'Buy pure A2 Gir Cow Bilona Ghee, Ram Rasoi Kesar Yukt Chyawanprash (कृष्णा च्यवनप्राश), Virgin Coconut Oil for face & cooking, Wood Pressed Groundnut Oil, and Panchgavya Dhoop Batti directly from Dhingsara, Fatehabad.',
+    'Buy pure A2 Gir Cow Bilona Ghee, Ram Rasoi Kesar Yukt Chyawanprash (कृष्णा च्यवनप्राश), Virgin Coconut Oil, Wood Pressed Groundnut Oil & Panchgavya Dhoop Batti.',
   keywords: [
     'gau krishna',
     'gaukrishna',
@@ -65,6 +93,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="font-sans antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <StoreProvider>
           <CartProvider>
             <ClientLayout>{children}</ClientLayout>

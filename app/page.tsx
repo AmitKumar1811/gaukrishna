@@ -13,14 +13,20 @@ export const metadata: Metadata = {
   },
 }
 
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
+
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Store',
+  '@id': `${SITE_URL}/#store`,
   name: 'Gau Krishna (Ram Rasoi)',
-  alternateName: ['Gaukrishna', 'Ram Rasoi Chyawanprash', 'Gau Krishna Farm Technologies'],
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://gaukrishna.in',
-  logo: '/logo1.png',
-  image: '/images/a2-ghee.webp',
+  legalName: 'Shree Ram Rasoi Enterprises',
+  alternateName: ['Gaukrishna', 'Ram Rasoi', 'Shree Ram Rasoi', 'Ram Rasoi Chyawanprash', 'Shree Ram Rasoi Enterprises'],
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo1.png`,
+  image: `${SITE_URL}/images/a2-ghee.webp`,
+  telephone: '+91-9306411311',
+  email: 'sramrasoienterprises@gmail.com',
   description:
     'Manufacturer & direct-from-farm store for Ram Rasoi Kesar Yukt Chyawanprash, A2 Gir Cow Bilona Ghee, Virgin Coconut Oil, Wood Pressed Groundnut Oil, and Panchgavya Dhoop Batti.',
   address: {

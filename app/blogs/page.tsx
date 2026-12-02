@@ -118,7 +118,7 @@ export default async function BlogsPage() {
 
                                 return (
                                 <div key={blog._id || blog.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow bg-white flex flex-col">
-                                    <div className="h-48 bg-gray-200 relative">
+                                    <Link href={`/blogs/${blog.slug || blog._id}`} className="h-48 bg-gray-200 relative block">
                                         {blog.image ? (
                                             <img
                                                 src={blog.image}
@@ -132,12 +132,14 @@ export default async function BlogsPage() {
                                                 No Image
                                             </div>
                                         )}
-                                    </div>
+                                    </Link>
                                     <div className="p-6 flex flex-col flex-grow">
                                         <p className="text-sm text-gray-500 mb-2">
                                             {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Recent'}
                                         </p>
-                                        <h3 className="text-xl font-bold text-gray-900 mb-2">{blog.title}</h3>
+                                        <Link href={`/blogs/${blog.slug || blog._id}`} className="hover:text-[#1a5f48] transition-colors">
+                                            <h3 className="text-xl font-bold text-gray-900 mb-2">{blog.title}</h3>
+                                        </Link>
                                         <p className="text-gray-600 mb-4 line-clamp-3 text-sm leading-relaxed break-words flex-grow">
                                             {excerpt}{description.length > excerpt.length ? '…' : ''}
                                         </p>
