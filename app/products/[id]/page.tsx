@@ -1,15 +1,21 @@
 'use client'
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect, useRef, use } from 'react'
 import { Footer } from '@/components/footer'
 import { Product, mapApiProductToProduct } from '@/lib/products'
 import { useCart } from '@/lib/cart-context'
 import { Button } from '@/components/ui/button'
-import { Check, Minus, Plus } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { getProductBySlug } from '@/app/api/api-service'
 import { toast } from 'sonner'
+
+function normalizeRichHtml(html: string): string {
+  return html
+    .replace(/(&nbsp;|&#160;|&#x0*a0;|\u00a0)+/gi, ' ')
+    .replace(/word-break\s*:\s*[^;"']+;?/gi, '')
+}
 
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter()
@@ -23,6 +29,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
   const [isLoading, setIsLoading] = useState(true)
   const [isZoomed, setIsZoomed] = useState(false)
   const [zoomStyle, setZoomStyle] = useState<React.CSSProperties>({})
+  const [activeSlide, setActiveSlide] = useState(0)
+  const mobileSliderRef = useRef<HTMLDivElement>(null)
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
@@ -47,6 +55,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
         setProduct(data)
         setSelectedVariant(data.variants[0] ?? null)
+        setActiveSlide(0)
       } catch (error) {
         console.error(error)
         setProduct(null)
@@ -188,71 +197,191 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-4 py-8">
+      <main className="flex-1 pb-24 sm:pb-0">
+        <div className="max-w-6xl mx-auto px-4 py-4 sm:py-8">
           {/* Breadcrumb */}
-          <div className="mb-6 flex items-center gap-2 text-sm">
+          <div className="mb-4 sm:mb-6 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm">
             <Link href="/" className="text-primary hover:underline">Home</Link>
             <span className="text-muted-foreground">/</span>
             <Link href="/products" className="text-primary hover:underline">Products</Link>
             <span className="text-muted-foreground">/</span>
             <span className="text-muted-foreground line-clamp-1">{product.name}</span>
           </div>
-          <div className="grid min-w-0 grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-            {/* Product Image */}
-            <div className="min-w-0 flex flex-col items-center gap-4">
-              <div 
-                className="relative flex w-fit max-w-full items-center justify-center rounded-xl overflow-hidden cursor-crosshair bg-white border border-gray-100 shadow-sm"
-                onMouseEnter={() => setIsZoomed(true)}
-                onMouseLeave={() => {
-                  setIsZoomed(false)
-                  setZoomStyle({})
-                }}
-                onMouseMove={handleMouseMove}
-              >
-                <img
-                  src={product.image || "/placeholder.svg"}
-                  alt={product.name}
-                  onError={(e) => {
-                    e.currentTarget.onerror = null;
-                    e.currentTarget.src = "/placeholder.svg";
-                  }}
-                  className={`block w-auto max-w-full min-h-[280px] sm:min-h-[360px] max-h-[440px] sm:max-h-[540px] object-contain object-center transition-transform duration-100 ease-out pointer-events-none ${isZoomed ? 'scale-[2]' : 'scale-100'}`}
-                  style={isZoomed ? zoomStyle : {}}
-                />
-              </div>
-              {product.images && product.images.length > 1 && (
-                <div className="flex w-full justify-center gap-3 overflow-x-auto pb-2">
-                  {product.images.map((img, idx) => (
-                    <button 
-                      key={idx} 
-                      onClick={() => setProduct({...product, image: img})} 
-                      className={`w-20 h-20 flex-shrink-0 bg-white border-2 rounded-lg overflow-hidden transition-colors ${product.image === img ? 'border-primary' : 'border-gray-200 hover:border-primary/50'}`}
+          {/* Product Gallery (Modern Touch Slider on Mobile + Zoomable Gallery on Desktop) */}
+          {(() => {
+            const galleryImages =
+              product.images && product.images.length > 0
+                ? product.images
+                : [product.image || '/placeholder.svg']
+            const currentDesktopImage = galleryImages[activeSlide] || product.image || '/placeholder.svg'
+
+            const goToSlide = (idx: number) => {
+              const clamped = Math.max(0, Math.min(idx, galleryImages.length - 1))
+              setActiveSlide(clamped)
+              const el = mobileSliderRef.current
+              if (el) {
+                el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' })
+              }
+            }
+
+            const handleSliderScroll = () => {
+              const el = mobileSliderRef.current
+              if (!el || !el.clientWidth) return
+              const nextIdx = Math.round(el.scrollLeft / el.clientWidth)
+              if (nextIdx !== activeSlide && nextIdx >= 0 && nextIdx < galleryImages.length) {
+                setActiveSlide(nextIdx)
+              }
+            }
+
+            return (
+              <div className="grid min-w-0 grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 mb-8 md:mb-12">
+                {/* Mobile Touch Slider */}
+                <div className="md:hidden min-w-0 flex flex-col gap-3">
+                  <div className="relative w-full rounded-xl overflow-hidden bg-white border border-gray-100 shadow-sm">
+                    <div
+                      ref={mobileSliderRef}
+                      onScroll={handleSliderScroll}
+                      className="flex w-full overflow-x-auto snap-x snap-mandatory scroll-smooth hide-scrollbar"
                     >
-                      <img 
-                        src={img} 
-                        alt={`${product.name} ${idx}`} 
+                      {galleryImages.map((img, idx) => (
+                        <div
+                          key={idx}
+                          className="w-full shrink-0 snap-center flex items-center justify-center bg-white h-[280px] sm:h-[340px]"
+                        >
+                          <img
+                            src={img}
+                            alt={`${product.name} ${idx + 1}`}
+                            onError={(e) => {
+                              e.currentTarget.onerror = null
+                              e.currentTarget.src = '/placeholder.svg'
+                            }}
+                            className="w-full h-full object-contain object-center"
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    {galleryImages.length > 1 && (
+                      <>
+                        <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-medium backdrop-blur-sm">
+                          {activeSlide + 1} / {galleryImages.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => goToSlide(activeSlide === 0 ? galleryImages.length - 1 : activeSlide - 1)}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/85 border border-gray-200 text-gray-800 shadow-sm hover:bg-white transition-colors"
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToSlide((activeSlide + 1) % galleryImages.length)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-white/85 border border-gray-200 text-gray-800 shadow-sm hover:bg-white transition-colors"
+                          aria-label="Next image"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {galleryImages.length > 1 && (
+                    <div className="flex items-center justify-center gap-1.5">
+                      {galleryImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => goToSlide(idx)}
+                          className={`h-1.5 rounded-full transition-all duration-300 ${
+                            activeSlide === idx
+                              ? 'w-5 bg-[#1a5f48]'
+                              : 'w-1.5 bg-gray-300 hover:bg-gray-400'
+                          }`}
+                          aria-label={`View image ${idx + 1}`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop Gallery */}
+                <div className="hidden md:flex min-w-0 flex-col items-center gap-4">
+                  <div className="relative w-full flex justify-center">
+                    <div
+                      className="relative flex w-fit max-w-full items-center justify-center rounded-xl overflow-hidden cursor-crosshair bg-white border border-gray-100 shadow-sm"
+                      onMouseEnter={() => setIsZoomed(true)}
+                      onMouseLeave={() => {
+                        setIsZoomed(false)
+                        setZoomStyle({})
+                      }}
+                      onMouseMove={handleMouseMove}
+                    >
+                      <img
+                        src={currentDesktopImage}
+                        alt={product.name}
                         onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = "/placeholder.svg";
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src = '/placeholder.svg'
                         }}
-                        className="w-full h-full object-contain object-center"
+                        className={`block w-auto max-w-full min-h-[360px] max-h-[540px] object-contain object-center transition-transform duration-100 ease-out pointer-events-none ${isZoomed ? 'scale-[2]' : 'scale-100'}`}
+                        style={isZoomed ? zoomStyle : {}}
                       />
-                    </button>
-                  ))}
+                    </div>
+                    {galleryImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => goToSlide(activeSlide === 0 ? galleryImages.length - 1 : activeSlide - 1)}
+                          className="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 border border-gray-200 text-gray-800 shadow-sm hover:bg-white transition-colors"
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => goToSlide((activeSlide + 1) % galleryImages.length)}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 border border-gray-200 text-gray-800 shadow-sm hover:bg-white transition-colors"
+                          aria-label="Next image"
+                        >
+                          <ChevronRight className="h-4 w-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  {galleryImages.length > 1 && (
+                    <div className="flex w-full justify-start gap-3 overflow-x-auto pb-2 hide-scrollbar">
+                      {galleryImages.map((img, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => goToSlide(idx)}
+                          className={`w-20 h-20 flex-shrink-0 bg-white border-2 rounded-lg overflow-hidden transition-colors ${activeSlide === idx ? 'border-primary' : 'border-gray-200 hover:border-primary/50'}`}
+                        >
+                          <img
+                            src={img}
+                            alt={`${product.name} ${idx + 1}`}
+                            onError={(e) => {
+                              e.currentTarget.onerror = null
+                              e.currentTarget.src = '/placeholder.svg'
+                            }}
+                            className="w-full h-full object-contain object-center"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            {/* Product Info */}
-            <div className="min-w-0 overflow-hidden">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h1 className="text-3xl font-bold text-primary mb-2 break-words">{product.name}</h1>
-                </div>
-              </div>
+                {/* Product Info */}
+                <div className="min-w-0 overflow-hidden">
+                  <div className="flex items-start justify-between mb-2 sm:mb-4">
+                    <div>
+                      <h1 className="text-xl sm:text-3xl font-bold text-primary mb-1.5 sm:mb-2 break-normal [overflow-wrap:break-word] leading-snug">{product.name}</h1>
+                    </div>
+                  </div>
 
-              <p className="text-muted-foreground mb-6 whitespace-normal break-words">{product.description}</p>
+                  <p className="text-sm sm:text-base text-muted-foreground mb-4 sm:mb-6 whitespace-normal break-normal [overflow-wrap:break-word] leading-relaxed">{normalizeRichHtml(product.description || '')}</p>
 
               {/* Variants */}
               {product.variants.length > 1 && (
@@ -323,9 +452,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
               )}
 
               {/* Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8">
                 {cartQuantity > 0 && selectedVariant ? (
-                  <div className="flex-1 flex items-center justify-between border-2 border-[#1a5f48] rounded-md px-4 h-12 bg-white">
+                  <div className="w-full sm:w-auto sm:flex-1 flex items-center justify-between border-2 border-[#1a5f48] rounded-md px-4 h-12 min-h-[48px] bg-white">
                     <button 
                       onClick={() => handleQuantityChange(cartQuantity - 1)} 
                       className="p-1 hover:bg-[#f0f0f0] rounded-md transition-colors text-[#1a5f48]"
@@ -347,7 +476,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                     disabled={isOutOfStock}
                     variant="outline"
                     size="lg"
-                    className="flex-1 border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white font-bold h-12 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
+                    className="w-full sm:w-auto sm:flex-1 border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
                   >
                     {isOutOfStock ? (
                       'Out of Stock'
@@ -365,7 +494,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
                   size="lg"
-                  className="flex-1 bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-12 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
+                  className="w-full sm:w-auto sm:flex-1 bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
                 >
                   Buy Now
                 </Button>
@@ -377,8 +506,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                   <h3 className="font-semibold text-foreground mb-3">Key Benefits</h3>
                   {product.benefitsHtml ? (
                     <div 
-                      className="max-w-full overflow-hidden whitespace-normal break-words text-sm text-muted-foreground space-y-2 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:break-words [&>ul]:space-y-2 [&>ul>li]:flex [&>ul>li]:items-start [&>ul>li]:gap-2 [&>ul>li]:before:content-['✓'] [&>ul>li]:before:text-primary [&>ul>li]:before:font-bold"
-                      dangerouslySetInnerHTML={{ __html: product.benefitsHtml }}
+                      className="max-w-full overflow-hidden whitespace-normal break-normal [word-break:normal] [overflow-wrap:break-word] text-sm text-muted-foreground leading-relaxed space-y-2 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:![word-break:normal] [&_*]:[overflow-wrap:break-word] [&>ul]:space-y-2 [&>ul>li]:flex [&>ul>li]:items-start [&>ul>li]:gap-2 [&>ul>li]:before:content-['✓'] [&>ul>li]:before:text-primary [&>ul>li]:before:font-bold [&>ul>li]:before:shrink-0"
+                      dangerouslySetInnerHTML={{ __html: normalizeRichHtml(product.benefitsHtml) }}
                     />
                   ) : (
                     <ul className="space-y-2">
@@ -397,20 +526,22 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 <div className="border-t border-border pt-6 mt-6">
                   <h3 className="font-semibold text-foreground mb-3">Ingredients</h3>
                   <div 
-                    className="max-w-full overflow-hidden whitespace-normal break-words text-sm text-muted-foreground space-y-2 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:break-words [&>ul]:list-disc [&>ul]:pl-4"
-                    dangerouslySetInnerHTML={{ __html: product.ingredientsHtml }}
+                    className="max-w-full overflow-hidden whitespace-normal break-normal [word-break:normal] [overflow-wrap:break-word] text-sm text-muted-foreground leading-relaxed space-y-2 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:![word-break:normal] [&_*]:[overflow-wrap:break-word] [&>ul]:list-disc [&>ul]:pl-4"
+                    dangerouslySetInnerHTML={{ __html: normalizeRichHtml(product.ingredientsHtml) }}
                   />
                 </div>
               )}
             </div>
           </div>
+            )
+          })()}
 
           {/* Full Description */}
-          <div className="border-t border-border pt-8">
-            <h2 className="text-2xl font-bold text-primary mb-4">About This Product</h2>
+          <div className="border-t border-border pt-6 sm:pt-8">
+            <h2 className="text-xl sm:text-2xl font-bold text-primary mb-3 sm:mb-4">About This Product</h2>
             <div 
-               className="max-w-full overflow-hidden whitespace-normal break-words text-muted-foreground leading-relaxed mb-8 space-y-4 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:break-words [&>p]:mb-4 [&>ul]:list-disc [&>ul]:pl-5 [&>ul>li]:mb-1"
-               dangerouslySetInnerHTML={{ __html: product.fullDescription }} 
+               className="max-w-full overflow-hidden whitespace-normal break-normal [word-break:normal] [overflow-wrap:break-word] text-sm sm:text-base text-muted-foreground leading-relaxed mb-6 sm:mb-8 space-y-4 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:![word-break:normal] [&_*]:[overflow-wrap:break-word] [&>p]:mb-4 [&>ul]:list-disc [&>ul]:pl-5 [&>ul>li]:mb-1"
+               dangerouslySetInnerHTML={{ __html: normalizeRichHtml(product.fullDescription) }} 
             />
 
             <div>
@@ -420,8 +551,8 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                   <h3 className="font-semibold text-foreground mb-4">Complete Benefits</h3>
                   {product.benefitsHtml ? (
                     <div 
-                      className="max-w-full overflow-hidden whitespace-normal break-words text-sm text-muted-foreground space-y-2 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:break-words [&>ul]:space-y-2 [&>ul>li]:flex [&>ul>li]:items-start [&>ul>li]:gap-2 [&>ul>li]:before:content-['✓'] [&>ul>li]:before:text-primary [&>ul>li]:before:font-bold"
-                      dangerouslySetInnerHTML={{ __html: product.benefitsHtml }}
+                      className="max-w-full overflow-hidden whitespace-normal break-normal [word-break:normal] [overflow-wrap:break-word] text-sm text-muted-foreground leading-relaxed space-y-2 [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:![word-break:normal] [&_*]:[overflow-wrap:break-word] [&>ul]:space-y-2 [&>ul>li]:flex [&>ul>li]:items-start [&>ul>li]:gap-2 [&>ul>li]:before:content-['✓'] [&>ul>li]:before:text-primary [&>ul>li]:before:font-bold [&>ul>li]:before:shrink-0"
+                      dangerouslySetInnerHTML={{ __html: normalizeRichHtml(product.benefitsHtml) }}
                     />
                   ) : (
                     <ul className="space-y-2">

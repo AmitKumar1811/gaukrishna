@@ -68,29 +68,29 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <main className="flex-1">
-        <div className="bg-gradient-to-b from-[#1a5f48]/5 to-background py-12">
+      <main className="flex-1 pb-24 sm:pb-0">
+        <div className="bg-gradient-to-b from-[#1a5f48]/5 to-background py-5 sm:py-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Breadcrumb */}
-            <div className="mb-4 flex items-center gap-2 text-sm">
+            <div className="mb-2 sm:mb-3 flex items-center flex-wrap gap-1.5 text-xs sm:text-sm">
               <Link href="/" className="text-muted-foreground hover:text-[#1a5f48] transition-colors">Home</Link>
               <span className="text-muted-foreground">/</span>
               <Link href="/products" className="text-muted-foreground hover:text-[#1a5f48] transition-colors">Products</Link>
               {title !== 'All Products' && (
                 <>
                   <span className="text-muted-foreground">/</span>
-                  <span className="text-[#1a5f48] font-medium">{title}</span>
+                  <span className="text-[#1a5f48] font-medium truncate max-w-[200px] sm:max-w-none">{title}</span>
                 </>
               )}
             </div>
-            <h1 className="text-4xl font-serif font-bold text-[#1a5f48] mb-2">{title}</h1>
-            <p className="text-muted-foreground text-lg max-w-2xl">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#1a5f48] mb-1.5 sm:mb-2 leading-tight">{title}</h1>
+            <p className="text-muted-foreground text-xs sm:text-base md:text-lg max-w-2xl line-clamp-2 sm:line-clamp-none">
               {description}
             </p>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-10">
           <ProductsFilters
             categories={uniqueCategories}
             priceBounds={priceBounds}
@@ -107,7 +107,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             }}
           />
           {products.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-7">
               {products.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

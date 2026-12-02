@@ -7,7 +7,7 @@ import { ArrowRight, ChevronDown } from 'lucide-react'
 
 export function AnimatedHero() {
   return (
-    <section className="relative min-h-[60vh] md:min-h-[70vh] flex items-center justify-center overflow-hidden bg-white py-20">
+    <section className="relative min-h-[52vh] sm:min-h-[68vh] flex items-center justify-center overflow-hidden bg-white py-12 sm:py-20">
       {/* Hero Background Photo */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
         <Image
@@ -32,15 +32,15 @@ export function AnimatedHero() {
           className="mb-6 md:mb-8 flex flex-col items-center justify-center gap-4"
         >
           <div className="flex flex-col items-center justify-center gap-1 opacity-90">
-            <span className="text-[#1a5f48] font-serif text-xl sm:text-2xl tracking-widest">
+            <span className="text-[#1a5f48] font-serif text-lg sm:text-2xl tracking-widest">
               गावो विश्वस्य मातरः
             </span>
             <span className="text-[#1a5f48]/70 text-[10px] uppercase tracking-[0.2em] font-semibold">
               Cows are the mothers of the universe
             </span>
           </div>
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1a5f48]/8 border border-[#1a5f48]/15 text-[#1a5f48] text-sm font-medium backdrop-blur-sm mt-2">
-            <span className="w-2 h-2 rounded-full bg-[#1a5f48] animate-pulse" />
+          <span className="inline-flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#1a5f48]/8 border border-[#1a5f48]/15 text-[#1a5f48] text-xs sm:text-sm font-medium backdrop-blur-sm mt-1 sm:mt-2">
+            <span className="w-2 h-2 rounded-full bg-[#1a5f48] animate-pulse shrink-0" />
             Pure Desi Ghee &amp; Cold-Pressed Oils
           </span>
         </motion.div>
@@ -50,7 +50,7 @@ export function AnimatedHero() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: [0.25, 0.4, 0.25, 1] }}
-          className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-gray-900 mb-6 md:mb-8 leading-[1.1]"
+          className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-gray-900 mb-4 sm:mb-6 md:mb-8 leading-[1.15]"
         >
           Pure. Traditional.
           <br />
@@ -64,7 +64,7 @@ export function AnimatedHero() {
           initial={{ opacity: 0, y: 25 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3, ease: [0.25, 0.4, 0.25, 1] }}
-          className="text-base sm:text-lg md:text-xl text-gray-500 max-w-2xl mx-auto mb-8 md:mb-12 leading-relaxed"
+          className="text-sm sm:text-lg md:text-xl text-gray-500 max-w-2xl mx-auto mb-6 sm:mb-8 md:mb-12 leading-relaxed"
         >
           A2 ghee from Gir cows, cold-pressed oils from native seeds — crafted with
           Bilona methods, verified through 40+ lab tests. Farm to family, the way it was always meant to be.

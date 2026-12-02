@@ -235,14 +235,14 @@ function ProductSkeleton({ count }: { count: number }) {
   return Array.from({ length: count }).map((_, idx) => (
     <div
       key={idx}
-      className="min-w-[260px] md:min-w-0 snap-center bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden animate-pulse"
+      className="w-full bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden animate-pulse"
     >
       <div className="aspect-square bg-gray-100" />
-      <div className="p-4 space-y-3">
-        <div className="h-4 w-24 bg-gray-200 rounded" />
-        <div className="h-5 w-48 bg-gray-200 rounded" />
-        <div className="h-4 w-32 bg-gray-200 rounded" />
-        <div className="h-8 w-full bg-gray-200 rounded" />
+      <div className="p-2.5 sm:p-4 space-y-2.5">
+        <div className="h-3 sm:h-4 w-16 sm:w-24 bg-gray-200 rounded" />
+        <div className="h-4 sm:h-5 w-full bg-gray-200 rounded" />
+        <div className="h-4 sm:h-5 w-2/3 bg-gray-200 rounded" />
+        <div className="h-7 sm:h-8 w-full bg-gray-200 rounded" />
       </div>
     </div>
   ))
@@ -297,10 +297,10 @@ function ProductTile({ product }: { product: DisplayProduct }) {
   }
 
   return (
-    <div className="min-w-[260px] md:min-w-0 snap-center group relative bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col">
+    <div className="w-full min-w-0 group relative bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col">
       {product.discount && (
         <div className="absolute top-0 left-0 z-10">
-          <div className="bg-[#1a5f48] text-white text-[10px] font-bold px-2 py-1.5 rounded-br-xl">
+          <div className="bg-[#1a5f48] text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-br-xl">
             {product.discount}
           </div>
         </div>
@@ -308,7 +308,7 @@ function ProductTile({ product }: { product: DisplayProduct }) {
 
       {isOutOfStock && (
         <div className="absolute top-2 left-2 z-20">
-          <div className="bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded-full shadow-sm">
+          <div className="bg-red-600 text-white text-[9px] sm:text-[10px] font-bold px-2 py-0.5 sm:py-1 rounded-full shadow-sm">
             Out of Stock
           </div>
         </div>
@@ -316,9 +316,9 @@ function ProductTile({ product }: { product: DisplayProduct }) {
 
       {product.bestSeller && (
         <div className="absolute top-0 right-0 z-10">
-          <div className="bg-[#1a5f48] text-white text-[10px] font-bold px-2 py-1 rounded-bl-xl flex items-center gap-1">
-            <Star className="h-3 w-3 fill-current" />
-            Best Seller
+          <div className="bg-[#1a5f48] text-white text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-1 rounded-bl-xl flex items-center gap-1">
+            <Star className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-current" />
+            <span className="hidden sm:inline">Best Seller</span>
           </div>
         </div>
       )}
@@ -327,47 +327,49 @@ function ProductTile({ product }: { product: DisplayProduct }) {
         <Image
           src={product.image}
           alt={product.name}
-          sizes="(min-width: 1024px) 280px, 100vw"
+          sizes="(max-width: 640px) 48vw, (min-width: 1024px) 280px, 33vw"
           fill
-          className="object-contain object-center p-3 transition-transform duration-500 group-hover:scale-105"
+          className="object-contain object-center p-2 sm:p-3 transition-transform duration-500 group-hover:scale-105"
         />
       </Link>
 
-      <div className="p-4 pt-1 flex flex-col gap-3 flex-1">
-        <div className="flex items-center justify-between min-h-[24px]">
-          {product.label && (
+      <div className="p-2.5 sm:p-4 pt-1 flex flex-col gap-2 sm:gap-3 flex-1">
+        {product.label && (
+          <div className="flex items-center justify-between">
             <div
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-bold ${product.badgeType === 'trending' ? 'bg-[#e7f5ef] text-[#1a5f48]' : 'bg-[#fff4e5] text-[#b96b00]'
+              className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-[9px] sm:text-[10px] font-bold ${product.badgeType === 'trending' ? 'bg-[#e7f5ef] text-[#1a5f48]' : 'bg-[#fff4e5] text-[#b96b00]'
                 }`}
             >
-              {product.badgeType === 'trending' ? <TrendingUp className="h-3 w-3" /> : <Zap className="h-3 w-3 fill-current" />}
+              {product.badgeType === 'trending' ? <TrendingUp className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> : <Zap className="h-2.5 w-2.5 sm:h-3 sm:w-3 fill-current" />}
               {product.label}
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         <Link href={`/products/${product.slug}`}>
-          <h3 className="font-serif text-[15px] leading-[1.6] font-bold text-gray-900 line-clamp-2 min-h-[48px] hover:underline">{product.name}</h3>
+          <h3 className="font-serif text-[13px] sm:text-[15px] leading-[1.45] sm:leading-[1.6] font-bold text-gray-900 line-clamp-2 min-h-[38px] sm:min-h-[48px] hover:underline">{product.name}</h3>
         </Link>
 
-        <div className="flex items-end justify-between mt-auto pt-2">
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-400 line-through">₹{product.originalPrice.toLocaleString()}</span>
-            <span className="text-lg font-bold text-gray-900">₹{product.price.toLocaleString()}</span>
+        <div className="flex flex-col gap-2 mt-auto pt-1 sm:pt-2">
+          <div className="flex items-baseline gap-1.5 flex-wrap">
+            <span className="text-sm sm:text-lg font-bold text-gray-900">₹{product.price.toLocaleString()}</span>
+            {product.originalPrice > product.price && (
+              <span className="text-[11px] sm:text-xs text-gray-400 line-through">₹{product.originalPrice.toLocaleString()}</span>
+            )}
           </div>
-          <div className="flex gap-2 w-[60%]">
+          <div className="flex gap-1.5 sm:gap-2 w-full">
             {cartQuantity > 0 ? (
               <div className="flex-1 flex items-center justify-between border border-[#1a5f48] rounded-md px-1 h-8 bg-white" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
                 <button onClick={(e) => handleUpdate(e, cartQuantity - 1)} className="p-0.5 hover:bg-[#f0f0f0] rounded-sm transition-colors text-[#1a5f48]">
-                  <Minus size={14} />
+                  <Minus size={13} />
                 </button>
-                <span className="font-bold text-[#1a5f48] text-[13px] text-center">{cartQuantity}</span>
+                <span className="font-bold text-[#1a5f48] text-xs sm:text-[13px] text-center">{cartQuantity}</span>
                 <button
                   onClick={(e) => handleUpdate(e, cartQuantity + 1)}
                   disabled={typeof product.stock === 'number' && cartQuantity >= product.stock}
                   className="p-0.5 hover:bg-[#f0f0f0] rounded-sm transition-colors text-[#1a5f48] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  <Plus size={14} />
+                  <Plus size={13} />
                 </button>
               </div>
             ) : (
@@ -375,7 +377,7 @@ function ProductTile({ product }: { product: DisplayProduct }) {
                 variant="outline"
                 onClick={handleAdd}
                 disabled={isOutOfStock}
-                className="border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white font-bold h-8 px-2 text-xs tracking-wider uppercase rounded-md transition-colors flex-1 disabled:opacity-50"
+                className="border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white font-bold h-8 px-1.5 sm:px-2 text-[10px] sm:text-xs tracking-wider uppercase rounded-md transition-colors flex-1 disabled:opacity-50"
               >
                 {isOutOfStock ? 'OUT' : 'ADD'}
               </Button>
@@ -383,7 +385,7 @@ function ProductTile({ product }: { product: DisplayProduct }) {
             <Button
               onClick={handleBuyNow}
               disabled={isOutOfStock}
-              className="bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-8 px-2 text-xs tracking-wider uppercase rounded-md transition-colors flex-1 disabled:opacity-50"
+              className="bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-8 px-1.5 sm:px-2 text-[10px] sm:text-xs tracking-wider uppercase rounded-md transition-colors flex-1 disabled:opacity-50"
             >
               BUY NOW
             </Button>
@@ -429,7 +431,7 @@ export function CategoriesView({
           />
         </div>
 
-        <div className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-4 pb-4 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:gap-6 md:overflow-visible md:pb-0">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 md:gap-6">
           {isProductsLoading ? (
             <ProductSkeleton count={6} />
           ) : (

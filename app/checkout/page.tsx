@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Footer } from '@/components/footer'
 import { useCart } from '@/lib/cart-context'
 import { Button } from '@/components/ui/button'
-import { AlertTriangle, Banknote, Check, CreditCard } from 'lucide-react'
+import { AlertTriangle, Check, CreditCard } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import {
@@ -1044,42 +1044,19 @@ function CheckoutForm() {
                 {/* Payment Method */}
                 <div className="bg-card border border-border rounded-lg p-6">
                   <h2 className="text-xl font-bold text-foreground mb-4">Payment Method</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3">
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('PREPAID')}
-                      className={`flex items-start gap-3 p-4 rounded-lg border text-left transition-all ${paymentMethod === 'PREPAID'
-                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                        : 'border-border hover:border-primary/40'
-                        }`}
+                      className="flex items-start gap-3 p-4 rounded-lg border text-left transition-all border-primary ring-2 ring-primary/20 bg-primary/5"
                     >
                       <CreditCard className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold text-sm text-foreground">Online Payment</span>
-                          {paymentMethod === 'PREPAID' && <Check className="h-4 w-4 text-primary shrink-0" />}
+                          <Check className="h-4 w-4 text-primary shrink-0" />
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">UPI, Cards, Netbanking via Cashfree</p>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('COD')}
-                      className={`flex items-start gap-3 p-4 rounded-lg border text-left transition-all ${paymentMethod === 'COD'
-                        ? 'border-primary ring-2 ring-primary/20 bg-primary/5'
-                        : 'border-border hover:border-primary/40'
-                        }`}
-                    >
-                      <Banknote className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-sm text-foreground">Cash on Delivery</span>
-                          {paymentMethod === 'COD' && <Check className="h-4 w-4 text-primary shrink-0" />}
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Pay at delivery time (+₹{COD_EXTRA_CHARGE} COD charge)
-                        </p>
                       </div>
                     </button>
                   </div>

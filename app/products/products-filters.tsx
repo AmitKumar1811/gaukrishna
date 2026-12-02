@@ -168,15 +168,15 @@ export default function ProductsFilters({ categories, priceBounds, initialFilter
   }
 
   return (
-    <div className="mb-8 space-y-3">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="relative w-full md:max-w-xl">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+    <div className="mb-4 sm:mb-8 space-y-2.5 sm:space-y-3">
+      <div className="flex flex-row items-center gap-2 sm:gap-3 md:justify-between">
+        <div className="relative flex-1 md:max-w-xl">
+          <Search className="pointer-events-none absolute left-2.5 sm:left-3 top-2.5 sm:top-3.5 h-4 w-4 text-gray-400" />
           <Input
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             placeholder="Search products..."
-            className="pl-9 h-11 shadow-sm"
+            className="pl-8 sm:pl-9 h-9 sm:h-11 text-xs sm:text-sm shadow-sm"
           />
         </div>
 
@@ -184,9 +184,9 @@ export default function ProductsFilters({ categories, priceBounds, initialFilter
           <SheetTrigger asChild>
             <Button
               variant="outline"
-              className="inline-flex items-center gap-2 border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-3 sm:px-4 text-xs sm:text-sm border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white"
             >
-              <SlidersHorizontal className="h-4 w-4" />
+              <SlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Filters
             </Button>
           </SheetTrigger>
