@@ -6,14 +6,15 @@ import { CertificationsBanner } from '@/components/homepage/certifications-banne
 import { SeoFaqSection } from '@/components/homepage/seo-faq-section'
 import { InstaReelsSection } from '@/components/homepage/insta-reels-section'
 import { Footer } from '@/components/footer'
+import { API_URL, SITE_URL } from '@/lib/product-seo'
+
+export const revalidate = 300
 
 export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
 }
-
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -44,7 +45,30 @@ const organizationSchema = {
   ],
 }
 
-export default function Page() {
+async function fetchInitialHomeCatalog() {
+  try {
+    const [catRes, prodRes] = await Promise.all([
+      fetch(`${API_URL}/categories`, { next: { revalidate: 300 } }),
+      fetch(`${API_URL}/products?limit=50`, { next: { revalidate: 300 } }),
+    ])
+
+    const catJson = catRes.ok ? await catRes.json().catch(() => null) : null
+    const prodJson = prodRes.ok ? await prodRes.json().catch(() => null) : null
+
+    const rawCategories = Array.isArray(catJson)
+      ? catJson
+      : (Array.isArray(catJson?.data?.data) ? catJson.data.data : (Array.isArray(catJson?.data) ? catJson.data : []))
+    const rawProducts = Array.isArray(prodJson?.data) ? prodJson.data : []
+
+    return { rawCategories, rawProducts }
+  } catch {
+    return { rawCategories: [], rawProducts: [] }
+  }
+}
+
+export default async function Page() {
+  const { rawCategories, rawProducts } = await fetchInitialHomeCatalog()
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <script
@@ -53,7 +77,10 @@ export default function Page() {
       />
       <main className="flex-1 pb-24 sm:pb-0">
         <AnimatedHero />
-        <Categories />
+        <Categories
+          initialRawCategories={rawCategories}
+          initialRawProducts={rawProducts}
+        />
         <StatsSection />
         <CertificationsBanner />
         <SeoFaqSection />

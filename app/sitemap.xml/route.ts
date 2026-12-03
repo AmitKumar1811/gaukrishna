@@ -18,33 +18,61 @@ export async function GET() {
   const staticPaths = [
     { path: '/', priority: '1.0', changefreq: 'daily' },
     { path: '/products', priority: '0.9', changefreq: 'daily' },
-    { path: '/products?category=chyawanprash', priority: '0.9', changefreq: 'weekly' },
-    { path: '/products?category=ghee', priority: '0.9', changefreq: 'weekly' },
-    { path: '/products?category=oil', priority: '0.9', changefreq: 'weekly' },
-    { path: '/products?category=dup', priority: '0.8', changefreq: 'weekly' },
     { path: '/story', priority: '0.8', changefreq: 'monthly' },
+    { path: '/partner', priority: '0.7', changefreq: 'monthly' },
     { path: '/blogs', priority: '0.9', changefreq: 'daily' },
     { path: '/contact', priority: '0.7', changefreq: 'monthly' },
-    { path: '/track-order', priority: '0.5', changefreq: 'monthly' },
+    { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
+    { path: '/shipping-policy', priority: '0.4', changefreq: 'yearly' },
+    { path: '/refund-policy', priority: '0.4', changefreq: 'yearly' },
+    { path: '/terms', priority: '0.4', changefreq: 'yearly' },
   ]
 
   let productEntries: { path: string; lastmod?: string }[] = []
+  let categoryEntries: { path: string; lastmod?: string }[] = []
   let blogEntries: { path: string; lastmod?: string }[] = []
 
   try {
-    const [prodRes, blogRes] = await Promise.all([
-      fetch(`${API_URL}/products?limit=200`, { next: { revalidate: 3600 } }),
-      fetch(`${API_URL}/blogs?limit=100`, { next: { revalidate: 3600 } }),
+    const [prodRes, catRes, blogRes] = await Promise.all([
+      fetch(`${API_URL}/products?limit=1000`, { next: { revalidate: 3600 } }),
+      fetch(`${API_URL}/categories`, { next: { revalidate: 3600 } }),
+      fetch(`${API_URL}/blogs?limit=500`, { next: { revalidate: 3600 } }),
     ])
+
+    let activeCategoryIds = new Set<string>()
+    let activeCategoryNames = new Set<string>()
 
     if (prodRes.ok) {
       const prodJson = await prodRes.json()
       const products = Array.isArray(prodJson?.data) ? prodJson.data : []
       productEntries = products
         .filter((p: any) => p?.slug || p?._id)
-        .map((p: any) => ({
-          path: `/products/${p.slug || p._id}`,
-          lastmod: p.updatedAt || p.createdAt,
+        .map((p: any) => {
+          const catId = typeof p.categoryId === 'object' ? (p.categoryId?._id || p.categoryId?.id) : p.categoryId
+          const catName = typeof p.category === 'object' ? p.category?.name : (p.category || p.categoryId?.name)
+          if (catId) activeCategoryIds.add(String(catId))
+          if (catName) activeCategoryNames.add(String(catName).toLowerCase())
+          return {
+            path: `/products/${p.slug || p._id}`,
+            lastmod: p.updatedAt || p.createdAt,
+          }
+        })
+    }
+
+    if (catRes.ok) {
+      const catJson = await catRes.json()
+      const categories = Array.isArray(catJson) ? catJson : (Array.isArray(catJson?.data) ? catJson.data : [])
+      // Only include category pages that actually have products (prevents Soft 404s)
+      categoryEntries = categories
+        .filter((c: any) => {
+          const id = String(c?._id || c?.id || '')
+          const slug = String(c?.slug || c?.name || '').toLowerCase()
+          const name = String(c?.name || '').toLowerCase()
+          return activeCategoryIds.has(id) || activeCategoryNames.has(name) || activeCategoryNames.has(slug)
+        })
+        .map((c: any) => ({
+          path: `/products?category=${encodeURIComponent(String(c.slug || c.name || '').toLowerCase())}`,
+          lastmod: c.updatedAt || c.createdAt,
         }))
     }
 
@@ -68,6 +96,15 @@ export async function GET() {
     <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>
     <changefreq>${item.changefreq}</changefreq>
     <priority>${item.priority}</priority>
+  </url>`
+    ),
+    ...categoryEntries.map(
+      (item) => `  <url>
+    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${
+      item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
+    }
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>`
     ),
     ...productEntries.map(

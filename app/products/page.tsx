@@ -22,13 +22,19 @@ interface ProductsPageProps {
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
   const resolvedSearchParams = (await searchParams) as SearchParamsRecord
   const query = parseProductsPageQuery(resolvedSearchParams)
-  const title = `${getProductsPageTitle(query, [])} - Gau Krishna`
+  const productsResult = await fetchProducts(resolvedSearchParams)
+  const hasProducts = productsResult.products.length > 0
+  const title = `${getProductsPageTitle(query, productsResult.products)} - Gau Krishna`
   const description = getProductsPageDescription(query.category)
   const canonical = query.category ? `/products?category=${encodeURIComponent(query.category)}` : '/products'
 
   return {
     title,
     description,
+    robots: {
+      index: hasProducts,
+      follow: true,
+    },
     alternates: {
       canonical,
     },

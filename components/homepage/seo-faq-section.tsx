@@ -27,7 +27,11 @@ const faqs: FaqItem[] = [
         <Link href="/products?category=ghee" className="text-[#1a5f48] font-medium underline underline-offset-2">
           A2 Bilona cow ghee
         </Link>
-        , kesar (saffron), ashwagandha, giloy, and 40+ Ayurvedic herbs. It supports daily immunity, energy, respiratory wellness, and digestive comfort without chemical preservatives.
+        , kesar (saffron), ashwagandha, giloy, and 40+ Ayurvedic herbs. View full{' '}
+        <Link href="/blogs/ram-rasoi-gau-krishna-kesar-yukt-chyawanprash-ingredients-benefits" className="text-[#1a5f48] font-medium underline underline-offset-2">
+          Chyawanprash ingredients &amp; benefits
+        </Link>
+        .
       </>
     ),
     ctaLabel: 'Check Chyawanprash Price & Buy Online',
@@ -43,8 +47,8 @@ const faqs: FaqItem[] = [
           A2 Gir Cow Bilona Ghee
         </Link>{' '}
         is churned from curd (dahi) using the traditional wooden Bilona method from native Indian Gir and Sahiwal cows that produce A2 beta-casein protein. Key A2 cow ghee health benefits include better digestion, natural fat-soluble vitamins (A, D, E, K), joint lubrication, and clean daily nutrition. Read more in our{' '}
-        <Link href="/blogs" className="text-[#1a5f48] font-medium underline underline-offset-2">
-          Ayurveda &amp; A2 Ghee Blog
+        <Link href="/blogs/what-is-a2-gir-cow-bilona-ghee-benefits-nutrition-1kg-price" className="text-[#1a5f48] font-medium underline underline-offset-2">
+          A2 Gir Cow Bilona Ghee Guide
         </Link>
         .
       </>
@@ -62,7 +66,11 @@ const faqs: FaqItem[] = [
         <Link href="/products?category=oil" className="text-[#1a5f48] font-medium underline underline-offset-2">
           wood-pressed Virgin Coconut Oil
         </Link>{' '}
-        is an effective natural face moisturizer that helps lock in hydration, soothe dry skin, and support overnight skin repair. Warm 2–3 drops between your palms and apply gently on damp skin at night.
+        is an effective natural face moisturizer that helps lock in hydration, soothe dry skin, and support overnight skin repair. Warm 2–3 drops between your palms and apply gently on damp skin at night. See our{' '}
+        <Link href="/blogs/virgin-coconut-oil-for-face-benefits-how-to-use-skin-guide" className="text-[#1a5f48] font-medium underline underline-offset-2">
+          Virgin Coconut Oil for Face &amp; Skin Guide
+        </Link>
+        .
       </>
     ),
     ctaLabel: 'Shop Wood-Pressed Oils',

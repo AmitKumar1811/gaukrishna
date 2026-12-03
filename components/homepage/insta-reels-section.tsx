@@ -267,7 +267,7 @@ export function InstaReelsSection() {
                     muted={!isUnmuted}
                     loop
                     playsInline
-                    preload="metadata"
+                    preload={inView ? 'metadata' : 'none'}
                     onContextMenu={(e) => e.preventDefault()}
                     {...VIDEO_RESTRICT_PROPS}
                     className="w-full h-full object-cover"
