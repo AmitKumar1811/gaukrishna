@@ -22,17 +22,22 @@ interface ProductsPageProps {
 export async function generateMetadata({ searchParams }: ProductsPageProps): Promise<Metadata> {
   const resolvedSearchParams = (await searchParams) as SearchParamsRecord
   const query = parseProductsPageQuery(resolvedSearchParams)
-  const productsResult = await fetchProducts(resolvedSearchParams)
-  const hasProducts = productsResult.products.length > 0
-  const title = `${getProductsPageTitle(query, productsResult.products)} - Gau Krishna`
-  const description = getProductsPageDescription(query.category)
+  const isDefaultCatalog = !query.category && !query.categoryId && !query.tag && !query.search
+  const title = isDefaultCatalog
+    ? 'Ram Rasoi Chyawanprash, A2 Bilona Ghee & Dhoop | Gau Krishna'
+    : `${getProductsPageTitle(query, [])} - Gau Krishna`
+  const description = isDefaultCatalog
+    ? 'Shop pure Ram Rasoi Chyawanprash (from ₹1,000), A2 Gir Cow Bilona Ghee & Panchgavya Dhoop. Lab-tested Swadeshi purity with free shipping ₹500+ across India.'
+    : getProductsPageDescription(query.category)
   const canonical = query.category ? `/products?category=${encodeURIComponent(query.category)}` : '/products'
 
   return {
     title,
     description,
     robots: {
-      index: hasProducts,
+      // Never risk noindexing catalog/category pages during transient API cold starts;
+      // only exclude arbitrary user search result URLs (?search=...)
+      index: !query.search,
       follow: true,
     },
     alternates: {

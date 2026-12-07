@@ -24,8 +24,18 @@ const nextConfig = {
         permanent: true,
       },
       {
-        source: '/product/chyawanprash/',
+        source: '/product/chyawanprash/:path*',
         destination: '/products/shahi-desi-chyawanprash-1kg',
+        permanent: true,
+      },
+      {
+        source: '/product/panchagavya-sugandh-dhoop-batti-100-sticks',
+        destination: '/products/ayurvedic-guggal-and-loban-dhoop-cones',
+        permanent: true,
+      },
+      {
+        source: '/product/panchagavya-sugandh-dhoop-batti-100-sticks/:path*',
+        destination: '/products/ayurvedic-guggal-and-loban-dhoop-cones',
         permanent: true,
       },
       {
@@ -49,6 +59,31 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: '/tag/a2ghee',
+        destination: '/products?category=ghee',
+        permanent: true,
+      },
+      {
+        source: '/tag/a2ghee/:path*',
+        destination: '/products?category=ghee',
+        permanent: true,
+      },
+      {
+        source: '/tag/:path*',
+        destination: '/blogs',
+        permanent: true,
+      },
+      {
+        source: '/terms-of-service',
+        destination: '/terms',
+        permanent: true,
+      },
+      {
+        source: '/terms-and-conditions',
+        destination: '/terms',
+        permanent: true,
+      },
+      {
         source: '/my-account',
         destination: '/profile',
         permanent: true,
@@ -56,6 +91,11 @@ const nextConfig = {
       {
         source: '/my-account/:path*',
         destination: '/profile',
+        permanent: true,
+      },
+      {
+        source: '/my-account-3/:path*',
+        destination: '/login',
         permanent: true,
       },
     ]

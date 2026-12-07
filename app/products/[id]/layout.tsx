@@ -20,18 +20,25 @@ export async function generateMetadata({
 
   const slug = product.slug || product._id || id
   const canonicalUrl = `${SITE_URL}/products/${slug}`
+  const minVariantPrice =
+    Array.isArray(product.variants) && product.variants.length > 0
+      ? Math.min(...product.variants.map((v: any) => Number(v?.price) || 0).filter((n: number) => n > 0))
+      : null
+  const offerPrice = minVariantPrice || Number(product.price) || undefined
+  const pricePrefix = typeof offerPrice === 'number' ? `₹${offerPrice.toLocaleString()} — ` : ''
   const plainDesc =
     toPlainText(product.short_description) ||
     toPlainText(product.description) ||
     `Buy ${product.name} online from Gau Krishna (Ram Rasoi), Dhingsara.`
-  const description = plainDesc.length > 155 ? `${plainDesc.slice(0, 152)}...` : plainDesc
+  const combinedDesc = `${pricePrefix}${plainDesc}`
+  const description = combinedDesc.length > 155 ? `${combinedDesc.slice(0, 152)}...` : combinedDesc
   const primaryImage =
     Array.isArray(product.images) && product.images.length > 0
       ? product.images[0]?.url || product.images[0]
       : `${SITE_URL}/images/a2-ghee.webp`
 
   return {
-    title: `${product.name} | Gau Krishna (Ram Rasoi)`,
+    title: `${product.name} | Buy Online - Gau Krishna`,
     description,
     alternates: {
       canonical: canonicalUrl,
@@ -150,6 +157,11 @@ export default async function ProductDetailLayout({
               merchantReturnDays: 7,
               returnMethod: 'https://schema.org/ReturnByMail',
               returnFees: 'https://schema.org/ReturnShippingFees',
+              returnShippingFeesAmount: {
+                '@type': 'MonetaryAmount',
+                value: 50,
+                currency: 'INR',
+              },
               merchantReturnLink: `${SITE_URL}/refund-policy`,
             },
           },

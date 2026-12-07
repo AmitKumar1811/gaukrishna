@@ -33,12 +33,13 @@ export const fetchProductForSeo = cache(async (idOrSlug: string): Promise<{ prod
     }
 
     if (res.status === 404) {
-      const listRes = await fetch(`${API_URL}/products?limit=200`, { next: { revalidate: 300 } })
+      const listRes = await fetch(`${API_URL}/products?limit=500`, { next: { revalidate: 300 } })
       if (listRes.ok) {
         const listJson = await listRes.json()
         const rows = Array.isArray(listJson?.data) ? listJson.data : []
         const found = rows.find((p: any) => p.slug === idOrSlug || p._id === idOrSlug || p.id === idOrSlug) || null
-        return { product: found, notFoundConfirmed: !found }
+        // Only treat as confirmed 404 when the catalog fetch clearly succeeded with products
+        return { product: found, notFoundConfirmed: rows.length > 0 && !found }
       }
     }
 

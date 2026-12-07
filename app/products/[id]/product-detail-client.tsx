@@ -551,6 +551,30 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
                   />
                 </div>
               )}
+
+              {product.slug.toLowerCase().includes('chyawanprash') && (
+                <div className="border-t border-border pt-6 mt-6">
+                  <h3 className="font-semibold text-foreground mb-3">Complete Chyawanprash Key Ingredients</h3>
+                  <div className="overflow-x-auto rounded-lg border border-gray-200">
+                    <table className="w-full text-left text-xs sm:text-sm">
+                      <thead className="bg-[#f6f9f7] text-[#1a5f48]">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">Herb / Ingredient</th>
+                          <th className="px-3 py-2 font-semibold">Sanskrit Name</th>
+                          <th className="px-3 py-2 font-semibold">Ayurvedic Role</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 text-muted-foreground">
+                        <tr><td className="px-3 py-2 font-medium text-gray-900">Fresh Forest Amla</td><td className="px-3 py-2">Amalaki</td><td className="px-3 py-2">Natural Vitamin C, daily immunity &amp; rejuvenation</td></tr>
+                        <tr><td className="px-3 py-2 font-medium text-gray-900">A2 Desi Cow Ghee</td><td className="px-3 py-2">Goghrita</td><td className="px-3 py-2">Bilona medium for nutrient absorption &amp; gut health</td></tr>
+                        <tr><td className="px-3 py-2 font-medium text-gray-900">Kashmiri Kesar</td><td className="px-3 py-2">Kumkuma</td><td className="px-3 py-2">Vitality, warmth, stamina &amp; complexion support</td></tr>
+                        <tr><td className="px-3 py-2 font-medium text-gray-900">Ashwagandha &amp; Shatavari</td><td className="px-3 py-2">Rasayana Herbs</td><td className="px-3 py-2">Strength, stress balance &amp; seasonal resilience</td></tr>
+                        <tr><td className="px-3 py-2 font-medium text-gray-900">Giloy, Pippali &amp; Tulsi</td><td className="px-3 py-2">Guduchi / Pippali</td><td className="px-3 py-2">Respiratory &amp; digestive wellness (40+ herb blend)</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
             )
