@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1/';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1/';
 
 export const apiClient = axios.create({
     baseURL: API_URL,

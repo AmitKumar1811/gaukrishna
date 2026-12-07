@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 export const dynamic = 'force-dynamic'
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1').replace(/\/$/, '')
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1').replace(/\/$/, '')
 
 function escapeXml(value: string) {
   return value

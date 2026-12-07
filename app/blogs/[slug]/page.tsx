@@ -35,7 +35,7 @@ function toPlainText(html?: string) {
 
 const getBlog = cache(async (slug: string): Promise<Blog | null> => {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1'
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1'
         const res = await fetch(`${baseUrl}/blogs/${slug}`, { cache: 'no-store' })
         if (!res.ok) return null
         return res.json()
@@ -47,7 +47,7 @@ const getBlog = cache(async (slug: string): Promise<Blog | null> => {
 
 async function getBlogs(): Promise<Blog[]> {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1'
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1'
         const res = await fetch(`${baseUrl}/blogs?limit=12`, { cache: 'no-store' })
         if (!res.ok) return []
         const data = await res.json()

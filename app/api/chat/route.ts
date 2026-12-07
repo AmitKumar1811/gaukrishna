@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1').replace(/\/$/, '')
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1').replace(/\/$/, '')
 
 interface CachedProduct {
   id: string

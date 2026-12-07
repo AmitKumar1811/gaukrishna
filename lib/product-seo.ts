@@ -1,7 +1,7 @@
 import { cache } from 'react'
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1').replace(/\/$/, '')
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1').replace(/\/$/, '')
 
 const isObjectId = (value: string) => /^[0-9a-fA-F]{24}$/.test(value)
 

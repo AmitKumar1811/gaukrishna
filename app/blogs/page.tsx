@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 async function getBlogs() {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1'
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1'
         const res = await fetch(`${baseUrl}/blogs?limit=50`, { cache: 'no-store' })
         if (!res.ok) {
             return []
