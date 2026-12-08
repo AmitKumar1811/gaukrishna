@@ -34,21 +34,10 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 // @ts-ignore
 import { signInWithGoogle } from "@/lib/firebaseAuth"
-import { loginUser, registerUser, forgotPasswordUser, verifyResetOtp, resetPasswordWithOtp, googleLoginUser, sendLoginOtp, verifyLoginOtp } from "@/app/api/auth-service"
-
-const isValidEmailOrPhone = (val: string) => {
-    const clean = val.trim()
-    if (!clean) return false
-    if (clean.includes("@")) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)
-    }
-    return !validateIndianPhone(clean)
-}
+import { loginUser, registerUser, forgotPasswordUser, verifyResetOtp, resetPasswordWithOtp, googleLoginUser } from "@/app/api/auth-service"
 
 const loginSchema = z.object({
-    email: z.string().refine(isValidEmailOrPhone, {
-        message: "Enter a valid email or 10-digit phone number",
-    }),
+    email: z.string().email({ message: "Invalid email address" }),
     password: z.string().min(6, { message: "Password must be at least 6 characters" }),
 })
 
@@ -68,9 +57,7 @@ const registerSchema = z.object({
 })
 
 const forgotPasswordSchema = z.object({
-    email: z.string().refine(isValidEmailOrPhone, {
-        message: "Enter a valid email or 10-digit phone number",
-    }),
+    email: z.string().email({ message: "Invalid email address" }),
 })
 
 const verifyOtpSchema = z.object({
@@ -106,11 +93,6 @@ export function AuthForm() {
     const [verifiedOtp, setVerifiedOtp] = useState("")
     const [showPassword, setShowPassword] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-    const [otpLoginMode, setOtpLoginMode] = useState(false)
-    const [otpLoginStep, setOtpLoginStep] = useState<"identifier" | "otp">("identifier")
-    const [otpIdentifier, setOtpIdentifier] = useState("")
-    const [loginOtpCode, setLoginOtpCode] = useState("")
-    const [otpTargetEmail, setOtpTargetEmail] = useState("")
 
     const loginForm = useForm<LoginValues>({
         resolver: zodResolver(loginSchema),
@@ -155,10 +137,8 @@ export function AuthForm() {
     async function onLoginSubmit(data: LoginValues) {
         setIsLoading(true)
         try {
-            const cleanIdentifier = data.email.trim()
             const res = await loginUser({
-                identifier: cleanIdentifier,
-                ...(cleanIdentifier.includes("@") ? { email: cleanIdentifier } : {}),
+                email: data.email.trim(),
                 password: data.password,
             })
             const token = res?.accessToken || res?.token
@@ -174,61 +154,7 @@ export function AuthForm() {
             }
         } catch (error: any) {
             console.error("Login Error:", error)
-            if (error?.response?.data?.code === "PASSWORD_NOT_SET") {
-                toast.info("1-Click / Google account detected — sign in using OTP or set a password.")
-                setOtpIdentifier(data.email.trim())
-                setOtpLoginMode(true)
-                setOtpLoginStep("identifier")
-            } else {
-                toast.error(error.response?.data?.message || "Login failed. Please check your credentials.")
-            }
-        } finally {
-            setIsLoading(false)
-        }
-    }
-
-    async function handleSendLoginOtp(e: React.FormEvent) {
-        e.preventDefault()
-        const clean = otpIdentifier.trim()
-        if (!isValidEmailOrPhone(clean)) {
-            toast.error("Please enter a valid email or 10-digit phone number")
-            return
-        }
-        setIsLoading(true)
-        try {
-            const res = await sendLoginOtp(clean)
-            setOtpTargetEmail(res?.email || clean)
-            setLoginOtpCode("")
-            setOtpLoginStep("otp")
-            toast.success(res?.message || "6-digit login OTP sent to your email.")
-        } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Could not send login OTP.")
-        } finally {
-            setIsLoading(false)
-        }
-    }
-
-    async function handleVerifyLoginOtp(e: React.FormEvent) {
-        e.preventDefault()
-        if (!/^\d{6}$/.test(loginOtpCode.trim())) {
-            toast.error("Please enter the 6-digit OTP")
-            return
-        }
-        setIsLoading(true)
-        try {
-            const res = await verifyLoginOtp({
-                identifier: otpIdentifier.trim(),
-                otp: loginOtpCode.trim(),
-            })
-            const token = res?.accessToken || res?.token
-            if (token) {
-                dispatch(setCredentials({ user: res.user, token }))
-                toast.success("Logged in successfully!")
-                router.push(redirectTarget)
-                router.refresh()
-            }
-        } catch (error: any) {
-            toast.error(error?.response?.data?.message || "Invalid or expired OTP.")
+            toast.error(error.response?.data?.message || "Login failed. Please check your credentials.")
         } finally {
             setIsLoading(false)
         }
@@ -432,9 +358,9 @@ export function AuthForm() {
                     </motion.h1>
                     <p className="text-muted-foreground mt-2 text-sm">
                         {resetStep === "email"
-                            ? "Enter your email or phone number to receive a 6-digit OTP"
+                            ? "Enter your email to receive a 6-digit OTP"
                             : resetStep === "otp"
-                                ? `Enter the 6-digit OTP sent to your email`
+                                ? `Enter the 6-digit OTP sent to ${resetEmail}`
                                 : "Create a new password for your account"}
                     </p>
                 </div>
@@ -447,10 +373,10 @@ export function AuthForm() {
                                 name="email"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-sm font-semibold">Email or Phone Number</FormLabel>
+                                        <FormLabel className="text-sm font-semibold">Email</FormLabel>
                                         <FormControl>
                                             <Input
-                                                placeholder="Enter your email or 10-digit phone"
+                                                placeholder="Enter your email"
                                                 className="h-11 rounded-md border-gray-200 focus:border-[#1A4D2E] focus:ring-[#1A4D2E] bg-white transition-colors"
                                                 {...field}
                                             />
@@ -653,75 +579,6 @@ export function AuthForm() {
                 </TabsList>
 
                 <TabsContent value="login">
-                    {otpLoginMode ? (
-                        <div className="space-y-4">
-                            {otpLoginStep === "identifier" ? (
-                                <form onSubmit={handleSendLoginOtp} className="space-y-4">
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-semibold block">Email or Phone Number</label>
-                                        <Input
-                                            value={otpIdentifier}
-                                            onChange={(e) => setOtpIdentifier(e.target.value)}
-                                            placeholder="Enter your email or 10-digit phone"
-                                            className="h-11 rounded-md border-gray-200 focus:border-[#1A4D2E] focus:ring-[#1A4D2E] bg-white"
-                                        />
-                                        <p className="text-xs text-muted-foreground">
-                                            Used 1-Click Checkout? Enter your email or phone to get a login OTP on your email.
-                                        </p>
-                                    </div>
-                                    <Button type="submit" size="lg" className="w-full h-11 rounded-md text-base bg-[#1A4D2E] hover:bg-[#143D24] text-white font-medium" disabled={isLoading}>
-                                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                        Send Login OTP
-                                    </Button>
-                                </form>
-                            ) : (
-                                <form onSubmit={handleVerifyLoginOtp} className="space-y-4">
-                                    <p className="text-xs text-muted-foreground">
-                                        Enter the 6-digit OTP sent to <span className="font-semibold text-foreground">{otpTargetEmail}</span>
-                                    </p>
-                                    <InputOTP
-                                        maxLength={6}
-                                        pattern={REGEXP_ONLY_DIGITS}
-                                        autoFocus
-                                        value={loginOtpCode}
-                                        onChange={setLoginOtpCode}
-                                        containerClassName="justify-between pt-1"
-                                    >
-                                        <InputOTPGroup className="w-full justify-between gap-2 sm:gap-3">
-                                            {[0, 1, 2, 3, 4, 5].map((idx) => (
-                                                <InputOTPSlot
-                                                    key={idx}
-                                                    index={idx}
-                                                    className="h-12 flex-1 rounded-lg border border-gray-300 bg-white text-lg font-bold text-[#1A4D2E] shadow-xs first:rounded-lg last:rounded-lg"
-                                                />
-                                            ))}
-                                        </InputOTPGroup>
-                                    </InputOTP>
-                                    <Button type="submit" size="lg" className="w-full h-11 rounded-md text-base bg-[#1A4D2E] hover:bg-[#143D24] text-white font-medium" disabled={isLoading}>
-                                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                        Verify &amp; Login
-                                    </Button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setOtpLoginStep("identifier")}
-                                        className="w-full text-xs text-muted-foreground hover:text-[#1A4D2E] underline"
-                                    >
-                                        Change email / phone
-                                    </button>
-                                </form>
-                            )}
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setOtpLoginMode(false)
-                                    setOtpLoginStep("identifier")
-                                }}
-                                className="w-full text-xs font-medium text-[#1A4D2E] hover:underline"
-                            >
-                                Login with password instead
-                            </button>
-                        </div>
-                    ) : (
                     <Form {...loginForm}>
                         <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
                             <FormField
@@ -729,10 +586,10 @@ export function AuthForm() {
                                 name="email"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel className="text-sm font-semibold">Email or Phone Number</FormLabel>
+                                        <FormLabel className="text-sm font-semibold">Email</FormLabel>
                                         <FormControl>
                                             <Input
-                                                placeholder="Enter email or 10-digit phone"
+                                                placeholder="Enter your email"
                                                 className="h-11 rounded-md border-gray-200 focus:border-[#1A4D2E] focus:ring-[#1A4D2E] bg-white"
                                                 {...field}
                                             />
@@ -773,18 +630,7 @@ export function AuthForm() {
                                 )}
                             />
 
-                            <div className="flex items-center justify-between gap-2">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setOtpIdentifier(loginForm.getValues("email") || "")
-                                        setOtpLoginMode(true)
-                                        setOtpLoginStep("identifier")
-                                    }}
-                                    className="text-xs text-[#1A4D2E] hover:underline font-semibold"
-                                >
-                                    Login with OTP (No Password)
-                                </button>
+                            <div className="flex justify-end">
                                 <button
                                     type="button"
                                     onClick={() => setIsForgotPassword(true)}
@@ -800,7 +646,6 @@ export function AuthForm() {
                             </Button>
                         </form>
                     </Form>
-                    )}
                 </TabsContent>
 
                 <TabsContent value="register">
