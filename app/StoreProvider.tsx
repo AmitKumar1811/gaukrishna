@@ -17,7 +17,16 @@ export default function StoreProvider({
     }
 
     useEffect(() => {
-        storeRef.current?.dispatch(initializeAuth())
+        const syncAuth = () => {
+            storeRef.current?.dispatch(initializeAuth())
+        }
+        syncAuth()
+        window.addEventListener('gk-auth-updated', syncAuth)
+        window.addEventListener('storage', syncAuth)
+        return () => {
+            window.removeEventListener('gk-auth-updated', syncAuth)
+            window.removeEventListener('storage', syncAuth)
+        }
     }, [])
 
     return <Provider store={storeRef.current}>{children}</Provider>

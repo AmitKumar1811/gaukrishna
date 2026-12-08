@@ -2,7 +2,9 @@ import { apiClient } from './AxiosInstance';
 import { AUTH } from './endpoints';
 
 export interface LoginData {
-    email: string;
+    identifier?: string;
+    email?: string;
+    phone?: string;
     password?: string;
     token?: string;
 }
@@ -44,9 +46,12 @@ export const googleLoginUser = async (data: any) => {
     }
 };
 
-export const forgotPasswordUser = async (email: string) => {
+export const forgotPasswordUser = async (identifier: string) => {
     try {
-        const response = await apiClient.post(`${AUTH}/forgot-password`, { email });
+        const response = await apiClient.post(`${AUTH}/forgot-password`, {
+            identifier,
+            ...(identifier.includes('@') ? { email: identifier } : {}),
+        });
         return response.data;
     } catch (error) {
         console.error("❌ Error with forgot password:", error);
@@ -54,7 +59,7 @@ export const forgotPasswordUser = async (email: string) => {
     }
 };
 
-export const verifyResetOtp = async (data: { email: string; otp: string }) => {
+export const verifyResetOtp = async (data: { identifier?: string; email?: string; otp: string }) => {
     try {
         const response = await apiClient.post(`${AUTH}/verify-reset-otp`, data);
         return response.data;
@@ -64,7 +69,7 @@ export const verifyResetOtp = async (data: { email: string; otp: string }) => {
     }
 };
 
-export const resetPasswordWithOtp = async (data: { email: string; otp: string; password: string }) => {
+export const resetPasswordWithOtp = async (data: { identifier?: string; email?: string; otp: string; password: string }) => {
     try {
         const response = await apiClient.post(`${AUTH}/reset-password`, data);
         return response.data;
@@ -72,6 +77,16 @@ export const resetPasswordWithOtp = async (data: { email: string; otp: string; p
         console.error("❌ Error resetting password:", error);
         throw error;
     }
+};
+
+export const sendLoginOtp = async (identifier: string) => {
+    const response = await apiClient.post(`${AUTH}/login-otp/send`, { identifier });
+    return response.data;
+};
+
+export const verifyLoginOtp = async (data: { identifier: string; otp: string }) => {
+    const response = await apiClient.post(`${AUTH}/login-otp/verify`, data);
+    return response.data;
 };
 
 export const logoutUser = async () => {

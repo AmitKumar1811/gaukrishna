@@ -204,11 +204,16 @@ export function Header() {
               <div className="flex items-center gap-1">
                 <Link
                   href="/profile"
-                  className="p-2 sm:p-2.5 hover:bg-gray-100/80 rounded-xl transition-colors text-gray-700 hover:text-[#1a5f48]"
+                  className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-2 hover:bg-gray-100/80 rounded-xl transition-colors text-[#1a5f48]"
                   aria-label="My Profile"
                   title="Profile"
                 >
-                  <User className="h-5 w-5" />
+                  <User className="h-5 w-5 shrink-0" />
+                  <span className="hidden sm:inline text-xs font-bold max-w-[110px] truncate">
+                    {user?.name && user.name !== 'Gau Krishna Customer'
+                      ? user.name.split(' ')[0]
+                      : user?.phone || 'Account'}
+                  </span>
                 </Link>
                 <button
                   onClick={handleLogout}

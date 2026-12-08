@@ -22,7 +22,8 @@ import {
   validateCoupon
 } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon, storeCoupon, type AppliedCoupon } from '@/lib/coupon-storage'
-import { loadCashfreeSdk } from '@/lib/cashfree-checkout'
+import { loadCashfreeSdk, persistAuthSessionFromResponse } from '@/lib/cashfree-checkout'
+import { syncPaymentStatus } from '@/app/api/api-service'
 import { normalizeIndianPhone, validateIndianPhone } from '@/lib/validation'
 import { IndianPhoneInput } from '@/components/ui/indian-phone-input'
 import { Input } from '@/components/ui/input'
@@ -155,6 +156,7 @@ function CheckoutForm() {
     verifyPayment({ orderId: cfOrderId, ...(guestSessionId ? { guestSessionId } : {}) })
       .then((verifyResult) => {
         if (!active) return
+        persistAuthSessionFromResponse(verifyResult)
         const wasBuyNow = typeof window !== 'undefined' && sessionStorage.getItem('cf_buy_now') === 'true'
         if (!wasBuyNow) {
           clearCart()
@@ -172,8 +174,14 @@ function CheckoutForm() {
         const paidTotal = verifyResult?.order?.totalAmount ?? ''
         router.replace(`/order-success?orderId=${encodeURIComponent(resolvedOrderId)}&total=${paidTotal}`)
       })
-      .catch((err: any) => {
+      .catch(async (err: any) => {
         if (!active) return
+        const syncRes = await syncPaymentStatus({
+          orderId: cfOrderId,
+          ...(guestSessionId ? { guestSessionId } : {}),
+          reason: err?.response?.data?.message || 'REDIRECT_VERIFY_INCOMPLETE',
+        }).catch(() => null)
+        persistAuthSessionFromResponse(syncRes)
         const msg = err?.response?.data?.message || err?.message || 'Payment verification failed.'
         setCheckoutError(msg)
         toast.error(msg)

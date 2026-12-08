@@ -32,6 +32,16 @@ export function hasValidToken(): boolean {
   }
 }
 
+export function persistAuthSessionFromResponse(res: any): boolean {
+  const token = res?.auth?.accessToken || res?.accessToken
+  const user = res?.auth?.user || res?.user
+  if (typeof window === 'undefined' || !token || !user) return false
+  localStorage.setItem('token', String(token))
+  localStorage.setItem('user', JSON.stringify(user))
+  window.dispatchEvent(new Event('gk-auth-updated'))
+  return true
+}
+
 function normalizeAddresses(res: any): any[] {
   if (Array.isArray(res)) return res
   if (Array.isArray(res?.data?.data)) return res.data.data
@@ -149,11 +159,12 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
   })
 
   if (checkoutResult?.error) {
-    await syncPaymentStatus({
+    const syncRes = await syncPaymentStatus({
       orderId: cfOrderId,
       ...(guestSessionId ? { guestSessionId } : {}),
       reason: checkoutResult.error.message || 'PAYMENT_FAILED',
     }).catch(() => null)
+    persistAuthSessionFromResponse(syncRes)
     throw new Error(checkoutResult.error.message || 'Payment failed or cancelled')
   }
 
@@ -162,11 +173,12 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
   }
 
   if (!checkoutResult?.paymentDetails) {
-    await syncPaymentStatus({
+    const syncRes = await syncPaymentStatus({
       orderId: cfOrderId,
       ...(guestSessionId ? { guestSessionId } : {}),
       reason: 'USER_CANCELLED_MODAL',
     }).catch(() => null)
+    persistAuthSessionFromResponse(syncRes)
     throw new Error('Payment cancelled by user. Please try again.')
   }
 
@@ -174,6 +186,7 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
     orderId: cfOrderId,
     ...(guestSessionId ? { guestSessionId } : {}),
   })
+  persistAuthSessionFromResponse(verifyResult)
 
   if (!params.isBuyNow && params.clearCart) {
     params.clearCart()
