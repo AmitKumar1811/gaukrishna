@@ -163,6 +163,16 @@ export const verifyPayment = async (data: { orderId: string; guestSessionId?: st
     }
 };
 
+export const syncPaymentStatus = async (data: { orderId: string; guestSessionId?: string; reason?: string }) => {
+    try {
+        const response = await apiClient.post(`${PAYMENTS}/sync-status`, data);
+        return response.data;
+    } catch (error) {
+        console.warn("⚠️ Could not sync payment status:", error);
+        return null;
+    }
+};
+
 export interface DeliveryServiceabilityResponse {
     success: boolean;
     serviceable: boolean;

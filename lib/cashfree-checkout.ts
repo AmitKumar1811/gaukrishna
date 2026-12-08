@@ -1,6 +1,6 @@
 'use client'
 
-import { createOneClickOrder, getAllAddresses, verifyPayment } from '@/app/api/api-service'
+import { createOneClickOrder, getAllAddresses, syncPaymentStatus, verifyPayment } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon } from '@/lib/coupon-storage'
 
 function readCleanToken(): string | null {
@@ -149,6 +149,11 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
   })
 
   if (checkoutResult?.error) {
+    await syncPaymentStatus({
+      orderId: cfOrderId,
+      ...(guestSessionId ? { guestSessionId } : {}),
+      reason: checkoutResult.error.message || 'PAYMENT_FAILED',
+    }).catch(() => null)
     throw new Error(checkoutResult.error.message || 'Payment failed or cancelled')
   }
 
@@ -157,6 +162,11 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
   }
 
   if (!checkoutResult?.paymentDetails) {
+    await syncPaymentStatus({
+      orderId: cfOrderId,
+      ...(guestSessionId ? { guestSessionId } : {}),
+      reason: 'USER_CANCELLED_MODAL',
+    }).catch(() => null)
     throw new Error('Payment cancelled by user. Please try again.')
   }
 
