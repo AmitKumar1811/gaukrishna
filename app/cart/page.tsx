@@ -4,14 +4,18 @@ import { useEffect, useRef, useState } from 'react'
 import { Footer } from '@/components/footer'
 import { useCart } from '@/lib/cart-context'
 import { Button } from '@/components/ui/button'
-import { Trash2, ArrowRight, AlertTriangle } from 'lucide-react'
+import { Trash2, ArrowRight, AlertTriangle, Zap } from 'lucide-react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { validateCoupon } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon, storeCoupon, type AppliedCoupon } from '@/lib/coupon-storage'
+import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
 
 export default function CartPage() {
+  const router = useRouter()
   const { items, isLoaded, stockStatus, hasStockIssues, removeFromCart, updateQuantity, totalPrice, clearCart, syncCart } = useCart()
+  const [oneClickLoading, setOneClickLoading] = useState(false)
   const [checkingStock, setCheckingStock] = useState(false)
   const [stockErrorBanner, setStockErrorBanner] = useState('')
   const initialStockToastShownRef = useRef(false)
@@ -132,6 +136,25 @@ export default function CartPage() {
     handleRemoveCoupon()
     setStockErrorBanner('')
     clearCart()
+  }
+
+  const handleOneClickCartCheckout = async () => {
+    if (items.length === 0) return
+    setOneClickLoading(true)
+    try {
+      await triggerCashfreeOneClick({
+        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        couponCode: appliedCoupon?.code,
+        isBuyNow: false,
+        clearCart,
+        onSuccessRedirect: (url) => router.push(url),
+        onFallbackToCheckout: () => router.push('/checkout'),
+      })
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || 'Unable to start 1-click checkout')
+    } finally {
+      setOneClickLoading(false)
+    }
   }
 
   const shippingFee = appliedCoupon ? appliedCoupon.shippingFee : (totalPrice < 500 ? 50 : 0)
@@ -347,14 +370,27 @@ export default function CartPage() {
                     </span>
                   </Button>
                 ) : (
-                  <Link href="/checkout" className="w-full block">
-                    <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90 mb-3">
+                  <>
+                    <Button
+                      type="button"
+                      onClick={handleOneClickCartCheckout}
+                      disabled={oneClickLoading}
+                      className="w-full bg-[#1a5f48] text-white hover:bg-[#154d3b] mb-2.5 font-bold"
+                    >
                       <span className="flex items-center justify-center gap-2">
-                        Proceed to Checkout
-                        <ArrowRight size={18} />
+                        <Zap size={16} />
+                        {oneClickLoading ? 'Opening 1-Click Checkout...' : '1-Click Express Checkout'}
                       </span>
                     </Button>
-                  </Link>
+                    <Link href="/checkout" className="w-full block">
+                      <Button variant="outline" className="w-full border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48]/5 mb-3">
+                        <span className="flex items-center justify-center gap-2">
+                          Choose / Edit Address &amp; Pay
+                          <ArrowRight size={18} />
+                        </span>
+                      </Button>
+                    </Link>
+                  </>
                 )}
 
                 <Link href="/products" className="w-full block">

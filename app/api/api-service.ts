@@ -136,6 +136,23 @@ export const createPaymentOrder = async (orderId: string, returnUrl?: string) =>
     }
 };
 
+export const createOneClickOrder = async (data: {
+    productId?: string;
+    quantity?: number;
+    items?: { productId: string; quantity: number }[];
+    addressId?: string;
+    couponCode?: string;
+    returnUrl?: string;
+}) => {
+    try {
+        const response = await apiClient.post(`${PAYMENTS}/one-click`, data);
+        return response.data;
+    } catch (error) {
+        console.error("❌ Error creating 1-click checkout order:", error);
+        throw error;
+    }
+};
+
 export const verifyPayment = async (data: { orderId: string }) => {
     try {
         const response = await apiClient.post(`${PAYMENTS}/verify`, data);

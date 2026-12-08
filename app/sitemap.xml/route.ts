@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 export const dynamic = 'force-dynamic'
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1').replace(/\/$/, '')
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1').replace(/\/$/, '')
 
 function escapeXml(value: string) {
   return value
@@ -100,27 +100,24 @@ export async function GET() {
     ),
     ...categoryEntries.map(
       (item) => `  <url>
-    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${
-      item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
-    }
+    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
+        }
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>`
     ),
     ...productEntries.map(
       (item) => `  <url>
-    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${
-      item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
-    }
+    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
+        }
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`
     ),
     ...blogEntries.map(
       (item) => `  <url>
-    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${
-      item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
-    }
+    <loc>${escapeXml(`${SITE_URL}${item.path}`)}</loc>${item.lastmod ? `\n    <lastmod>${new Date(item.lastmod).toISOString()}</lastmod>` : ''
+        }
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`

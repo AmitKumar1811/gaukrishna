@@ -5,44 +5,44 @@ import Link from 'next/link'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Blog - Gau Krishna | Ayurveda, A2 Ghee & Cow Care Insights',
-  description:
-    'Read the latest updates, wellness tips, Bilona A2 ghee benefits, and Ayurvedic insights from Gau Krishna & Ram Rasoi.',
-  keywords: [
-    'Gau Krishna Blog',
-    'Ram Rasoi Blog',
-    'A2 Bilona Ghee Benefits',
-    'Ayurvedic Wellness',
-    'Chyawanprash Benefits',
-    'Desi Cow Care',
-  ],
-  alternates: {
-    canonical: '/blogs',
-  },
-  openGraph: {
-    title: 'Blog - Gau Krishna | Ayurveda & A2 Ghee Insights',
+    title: 'Blog - Gau Krishna | Ayurveda, A2 Ghee & Cow Care Insights',
     description:
-      'Wellness tips, Bilona A2 ghee benefits, and Ayurvedic insights from Gau Krishna & Ram Rasoi.',
-    type: 'website',
-    images: [
-      {
-        url: '/images/a2-ghee.webp',
-        alt: 'Gau Krishna Ayurvedic Blog',
-      },
+        'Read the latest updates, wellness tips, Bilona A2 ghee benefits, and Ayurvedic insights from Gau Krishna & Ram Rasoi.',
+    keywords: [
+        'Gau Krishna Blog',
+        'Ram Rasoi Blog',
+        'A2 Bilona Ghee Benefits',
+        'Ayurvedic Wellness',
+        'Chyawanprash Benefits',
+        'Desi Cow Care',
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Blog - Gau Krishna',
-    description:
-      'Read the latest wellness tips, Bilona A2 ghee benefits, and Ayurvedic insights from Gau Krishna.',
-    images: ['/images/a2-ghee.webp'],
-  },
+    alternates: {
+        canonical: '/blogs',
+    },
+    openGraph: {
+        title: 'Blog - Gau Krishna | Ayurveda & A2 Ghee Insights',
+        description:
+            'Wellness tips, Bilona A2 ghee benefits, and Ayurvedic insights from Gau Krishna & Ram Rasoi.',
+        type: 'website',
+        images: [
+            {
+                url: '/images/a2-ghee.webp',
+                alt: 'Gau Krishna Ayurvedic Blog',
+            },
+        ],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Blog - Gau Krishna',
+        description:
+            'Read the latest wellness tips, Bilona A2 ghee benefits, and Ayurvedic insights from Gau Krishna.',
+        images: ['/images/a2-ghee.webp'],
+    },
 }
 
 async function getBlogs() {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.gaukrishna.in/api/v1'
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1'
         const res = await fetch(`${baseUrl}/blogs?limit=50`, { cache: 'no-store' })
         if (!res.ok) {
             return []
@@ -117,37 +117,37 @@ export default async function BlogsPage() {
                                 const excerpt = description.slice(0, 150)
 
                                 return (
-                                <div key={blog._id || blog.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow bg-white flex flex-col">
-                                    <Link href={`/blogs/${blog.slug || blog._id}`} className="h-48 bg-gray-200 relative block">
-                                        {blog.image ? (
-                                            <img
-                                                src={blog.image}
-                                                alt={blog.title ? `${blog.title} - Gau Krishna` : 'Gau Krishna Blog'}
-                                                loading="lazy"
-                                                decoding="async"
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-500 bg-[#f8faf7]">
-                                                No Image
-                                            </div>
-                                        )}
-                                    </Link>
-                                    <div className="p-6 flex flex-col flex-grow">
-                                        <p className="text-sm text-gray-500 mb-2">
-                                            {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Recent'}
-                                        </p>
-                                        <Link href={`/blogs/${blog.slug || blog._id}`} className="hover:text-[#1a5f48] transition-colors">
-                                            <h3 className="text-xl font-bold text-gray-900 mb-2">{blog.title}</h3>
+                                    <div key={blog._id || blog.id} className="border rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow bg-white flex flex-col">
+                                        <Link href={`/blogs/${blog.slug || blog._id}`} className="h-48 bg-gray-200 relative block">
+                                            {blog.image ? (
+                                                <img
+                                                    src={blog.image}
+                                                    alt={blog.title ? `${blog.title} - Gau Krishna` : 'Gau Krishna Blog'}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center text-gray-500 bg-[#f8faf7]">
+                                                    No Image
+                                                </div>
+                                            )}
                                         </Link>
-                                        <p className="text-gray-600 mb-4 line-clamp-3 text-sm leading-relaxed break-words flex-grow">
-                                            {excerpt}{description.length > excerpt.length ? '…' : ''}
-                                        </p>
-                                        <Link href={`/blogs/${blog.slug || blog._id}`} className="text-[#1a5f48] font-semibold hover:underline mt-auto inline-block">
-                                            Read More &rarr;
-                                        </Link>
+                                        <div className="p-6 flex flex-col flex-grow">
+                                            <p className="text-sm text-gray-500 mb-2">
+                                                {blog.createdAt ? new Date(blog.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : 'Recent'}
+                                            </p>
+                                            <Link href={`/blogs/${blog.slug || blog._id}`} className="hover:text-[#1a5f48] transition-colors">
+                                                <h3 className="text-xl font-bold text-gray-900 mb-2">{blog.title}</h3>
+                                            </Link>
+                                            <p className="text-gray-600 mb-4 line-clamp-3 text-sm leading-relaxed break-words flex-grow">
+                                                {excerpt}{description.length > excerpt.length ? '…' : ''}
+                                            </p>
+                                            <Link href={`/blogs/${blog.slug || blog._id}`} className="text-[#1a5f48] font-semibold hover:underline mt-auto inline-block">
+                                                Read More &rarr;
+                                            </Link>
+                                        </div>
                                     </div>
-                                </div>
                                 )
                             })}
                         </div>

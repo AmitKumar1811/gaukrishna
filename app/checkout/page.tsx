@@ -22,6 +22,7 @@ import {
   validateCoupon
 } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon, storeCoupon, type AppliedCoupon } from '@/lib/coupon-storage'
+import { loadCashfreeSdk } from '@/lib/cashfree-checkout'
 import { normalizeIndianPhone, validateIndianPhone } from '@/lib/validation'
 import { IndianPhoneInput } from '@/components/ui/indian-phone-input'
 import { Input } from '@/components/ui/input'
@@ -654,19 +655,7 @@ function CheckoutForm() {
         sessionStorage.setItem('cf_buy_now', isBuyNow ? 'true' : 'false')
       }
 
-      const loadCashfree = () =>
-        new Promise<void>((resolve, reject) => {
-          if (typeof window === 'undefined') return reject(new Error('window undefined'))
-          if ((window as any).Cashfree) return resolve()
-          const script = document.createElement('script')
-          script.src = 'https://sdk.cashfree.com/js/v3/cashfree.js'
-          script.async = true
-          script.onload = () => resolve()
-          script.onerror = () => reject(new Error('Failed to load Cashfree checkout SDK'))
-          document.body.appendChild(script)
-        })
-
-      await loadCashfree()
+      await loadCashfreeSdk()
 
       const CashfreeFactory = (window as any).Cashfree
       if (typeof CashfreeFactory !== 'function') {

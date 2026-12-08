@@ -1,5 +1,6 @@
 import React from "react"
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { CartProvider } from '@/lib/cart-context'
@@ -102,6 +103,7 @@ export default function RootLayout({
             <ClientLayout>{children}</ClientLayout>
           </CartProvider>
         </StoreProvider>
+        <Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="afterInteractive" />
         <Analytics />
       </body>
     </html>

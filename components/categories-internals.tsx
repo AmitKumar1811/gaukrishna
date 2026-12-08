@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { iconMap } from '@/lib/fallback-data'
+import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
 
 export type CategoryItem = {
   icon: typeof LayoutGrid
@@ -252,6 +253,7 @@ function ProductTile({ product }: { product: DisplayProduct }) {
   const { items, addToCart, updateQuantity } = useCart()
   const router = useRouter()
 
+  const [buyNowLoading, setBuyNowLoading] = useState(false)
   const isOutOfStock = typeof product.stock === 'number' && product.stock <= 0
   const cartItem = items.find(item => item.productId === String(product.id))
   const cartQuantity = cartItem?.quantity || 0
@@ -293,7 +295,22 @@ function ProductTile({ product }: { product: DisplayProduct }) {
       return
     }
     const maxQty = typeof product.stock === 'number' ? Math.min(Math.max(1, cartQuantity), product.stock) : Math.max(1, cartQuantity)
-    router.push(`/checkout?type=buynow&productId=${product.id}&quantity=${maxQty}`)
+    const fallbackUrl = `/checkout?type=buynow&productId=${product.id}&quantity=${maxQty}`
+
+    setBuyNowLoading(true)
+    try {
+      await triggerCashfreeOneClick({
+        productId: String(product.id),
+        quantity: maxQty,
+        isBuyNow: true,
+        onSuccessRedirect: (url) => router.push(url),
+        onFallbackToCheckout: () => router.push(fallbackUrl),
+      })
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || 'Unable to start 1-click checkout')
+    } finally {
+      setBuyNowLoading(false)
+    }
   }
 
   return (
@@ -384,10 +401,10 @@ function ProductTile({ product }: { product: DisplayProduct }) {
             )}
             <Button
               onClick={handleBuyNow}
-              disabled={isOutOfStock}
+              disabled={isOutOfStock || buyNowLoading}
               className="bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-8 px-1.5 sm:px-2 text-[10px] sm:text-xs tracking-wider uppercase rounded-md transition-colors flex-1 disabled:opacity-50"
             >
-              BUY NOW
+              {buyNowLoading ? 'PAYING...' : 'BUY NOW'}
             </Button>
           </div>
         </div>

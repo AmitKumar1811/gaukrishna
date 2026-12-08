@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { getProductBySlug } from '@/app/api/api-service'
+import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
 import { toast } from 'sonner'
 
 function normalizeRichHtml(html: string): string {
@@ -31,6 +32,7 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
     initialProduct?.variants?.[0] ?? null
   )
   const [addedToCart, setAddedToCart] = useState(false)
+  const [buyNowLoading, setBuyNowLoading] = useState(false)
   const [isLoading, setIsLoading] = useState(!initialProduct)
   const [isZoomed, setIsZoomed] = useState(false)
   const [zoomStyle, setZoomStyle] = useState<React.CSSProperties>({})
@@ -203,7 +205,22 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
       const variantParam = selectedVariant.id && selectedVariant.id !== 'default'
         ? `&variantId=${encodeURIComponent(selectedVariant.id)}`
         : ''
-      router.push(`/checkout?type=buynow&productId=${product.id}&quantity=${targetQuantity}${variantParam}`)
+      const fallbackUrl = `/checkout?type=buynow&productId=${product.id}&quantity=${targetQuantity}${variantParam}`
+
+      setBuyNowLoading(true)
+      try {
+        await triggerCashfreeOneClick({
+          productId: String(product.id),
+          quantity: targetQuantity,
+          isBuyNow: true,
+          onSuccessRedirect: (url) => router.push(url),
+          onFallbackToCheckout: () => router.push(fallbackUrl),
+        })
+      } catch (err: any) {
+        toast.error(err?.response?.data?.message || err?.message || 'Unable to start 1-click checkout')
+      } finally {
+        setBuyNowLoading(false)
+      }
     }
   }
 
@@ -512,11 +529,11 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
                 
                 <Button
                   onClick={handleBuyNow}
-                  disabled={isOutOfStock}
+                  disabled={isOutOfStock || buyNowLoading}
                   size="lg"
                   className="w-full sm:w-auto sm:flex-1 bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
                 >
-                  Buy Now
+                  {buyNowLoading ? 'Opening Checkout...' : 'Buy Now'}
                 </Button>
               </div>
 
