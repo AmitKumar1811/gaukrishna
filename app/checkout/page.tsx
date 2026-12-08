@@ -123,7 +123,14 @@ function CheckoutForm() {
   const [buyNowError, setBuyNowError] = useState('')
   const [verifyingRedirectPayment, setVerifyingRedirectPayment] = useState(false)
 
+  const cfOrderIdParam = searchParams?.get('cf_order_id')
+
   useEffect(() => {
+    // Allow guest Cashfree redirect verification (?cf_order_id=...) without forcing /login
+    if (cfOrderIdParam) {
+      setAuthChecked(true)
+      return
+    }
     if (!hasValidAuthToken()) {
       const currentQuery = searchParams?.toString()
       const target = currentQuery ? `/checkout?${currentQuery}` : '/checkout'
@@ -131,10 +138,10 @@ function CheckoutForm() {
       return
     }
     setAuthChecked(true)
-  }, [router, searchParams])
+  }, [router, searchParams, cfOrderIdParam])
 
   useEffect(() => {
-    const cfOrderId = searchParams?.get('cf_order_id')
+    const cfOrderId = cfOrderIdParam
     if (!authChecked || !cfOrderId || verifyingRedirectPayment || orderPlaced) return
 
     let active = true
@@ -142,7 +149,10 @@ function CheckoutForm() {
     setPaymentLoading(true)
     setCheckoutError('')
 
-    verifyPayment({ orderId: cfOrderId })
+    const guestSessionId =
+      typeof window !== 'undefined' ? sessionStorage.getItem('cf_guest_session') || undefined : undefined
+
+    verifyPayment({ orderId: cfOrderId, ...(guestSessionId ? { guestSessionId } : {}) })
       .then((verifyResult) => {
         if (!active) return
         const wasBuyNow = typeof window !== 'undefined' && sessionStorage.getItem('cf_buy_now') === 'true'
@@ -151,6 +161,7 @@ function CheckoutForm() {
         }
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('cf_buy_now')
+          sessionStorage.removeItem('cf_guest_session')
         }
         clearStoredCoupon()
         setOrderPlaced(true)
@@ -173,10 +184,10 @@ function CheckoutForm() {
     return () => {
       active = false
     }
-  }, [authChecked, searchParams, router, clearCart, orderPlaced, verifyingRedirectPayment])
+  }, [authChecked, cfOrderIdParam, router, clearCart, orderPlaced, verifyingRedirectPayment])
 
   useEffect(() => {
-    if (!authChecked) return
+    if (!authChecked || cfOrderIdParam) return
     if (isBuyNow) {
       if (!buyNowProductId) {
         setBuyNowProduct(null)
@@ -226,7 +237,7 @@ function CheckoutForm() {
           setIsLoadingBuyNow(false)
         })
     }
-  }, [authChecked, isBuyNow, buyNowProductId, buyNowQuantity])
+  }, [authChecked, cfOrderIdParam, isBuyNow, buyNowProductId, buyNowQuantity])
 
   const matchedBuyNowVariant =
     Array.isArray(buyNowProduct?.variants) && buyNowProduct.variants.length > 0
@@ -256,7 +267,7 @@ function CheckoutForm() {
     : totalPrice
 
   useEffect(() => {
-    if (!authChecked) return
+    if (!authChecked || cfOrderIdParam || !hasValidAuthToken()) return
 
     const loadAddresses = async () => {
       setIsLoadingAddresses(true)
@@ -283,10 +294,10 @@ function CheckoutForm() {
         setCouponCode(stored.code)
       }
     }
-  }, [authChecked, isBuyNow])
+  }, [authChecked, cfOrderIdParam, isBuyNow])
 
   useEffect(() => {
-    if (!authChecked || isBuyNow || !isCartLoaded) return
+    if (!authChecked || cfOrderIdParam || isBuyNow || !isCartLoaded) return
     if (items.length === 0) {
       setStockIssueError('')
       return
@@ -306,7 +317,7 @@ function CheckoutForm() {
   }, [authChecked, isBuyNow, isCartLoaded, items, syncCart])
 
   useEffect(() => {
-    if (!authChecked || !hasValidAuthToken()) return
+    if (!authChecked || cfOrderIdParam || !hasValidAuthToken()) return
     const stored = getStoredCoupon()
     if (!stored || !displayTotalPrice || displayTotalPrice <= 0) return
     setCouponCode(stored.code)

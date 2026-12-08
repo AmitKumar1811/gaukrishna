@@ -3,10 +3,33 @@
 import { createOneClickOrder, getAllAddresses, verifyPayment } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon } from '@/lib/coupon-storage'
 
-function hasValidToken(): boolean {
-  if (typeof window === 'undefined') return false
-  const token = localStorage.getItem('token')
-  return Boolean(token && token !== 'null' && token !== 'undefined' && token.trim() !== '')
+function readCleanToken(): string | null {
+  if (typeof window === 'undefined') return null
+  const raw = localStorage.getItem('token')
+  if (!raw || raw === 'null' || raw === 'undefined' || raw.trim() === '') return null
+  try {
+    const parsed = JSON.parse(raw)
+    return typeof parsed === 'string' && parsed.trim() ? parsed.trim() : null
+  } catch {
+    return raw.trim()
+  }
+}
+
+export function hasValidToken(): boolean {
+  const token = readCleanToken()
+  if (!token) return false
+  const parts = token.split('.')
+  if (parts.length !== 3) return true
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/')
+    const payload = JSON.parse(atob(base64))
+    if (typeof payload?.exp === 'number') {
+      return payload.exp * 1000 > Date.now()
+    }
+    return true
+  } catch {
+    return true
+  }
 }
 
 function normalizeAddresses(res: any): any[] {
@@ -58,24 +81,16 @@ export type OneClickResult =
   | { status: 'completed'; url: string }
 
 export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promise<OneClickResult> {
-  if (!hasValidToken()) {
-    params.onFallbackToCheckout()
-    return { status: 'fallback' }
-  }
-
-  let addresses: any[] = []
-  try {
-    const addrRes = await getAllAddresses()
-    addresses = normalizeAddresses(addrRes)
-  } catch {
-    params.onFallbackToCheckout()
-    return { status: 'fallback' }
-  }
-
-  const defaultAddress = addresses.find((a) => a.isDefault) || addresses[0]
-  if (!defaultAddress) {
-    params.onFallbackToCheckout()
-    return { status: 'fallback' }
+  let defaultAddress: any = null
+  if (hasValidToken()) {
+    try {
+      const addrRes = await getAllAddresses()
+      const addresses = normalizeAddresses(addrRes)
+      defaultAddress = addresses.find((a) => a.isDefault) || addresses[0] || null
+    } catch {
+      // Proceed with Cashfree One Click Checkout address collection if profile addresses fail
+      defaultAddress = null
+    }
   }
 
   const storedCoupon = params.couponCode || (!params.isBuyNow ? getStoredCoupon()?.code : undefined)
@@ -89,7 +104,7 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
     sessionRes = await createOneClickOrder({
       ...(params.productId ? { productId: params.productId, quantity: params.quantity || 1 } : {}),
       ...(params.items ? { items: params.items } : {}),
-      addressId: defaultAddress._id || defaultAddress.id,
+      ...(defaultAddress ? { addressId: defaultAddress._id || defaultAddress.id } : {}),
       ...(storedCoupon ? { couponCode: storedCoupon } : {}),
       ...(returnUrl ? { returnUrl } : {}),
     })
@@ -103,6 +118,7 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
 
   const cfOrderId = sessionRes?.orderId
   const paymentSessionId = sessionRes?.paymentSessionId
+  const guestSessionId = sessionRes?.guestSessionId
   const cashfreeModeRaw =
     sessionRes?.mode || process.env.NEXT_PUBLIC_CASHFREE_ENV || 'sandbox'
   const cashfreeMode = cashfreeModeRaw === 'production' ? 'production' : 'sandbox'
@@ -113,6 +129,11 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
 
   if (typeof window !== 'undefined') {
     sessionStorage.setItem('cf_buy_now', params.isBuyNow ? 'true' : 'false')
+    if (guestSessionId) {
+      sessionStorage.setItem('cf_guest_session', String(guestSessionId))
+    } else {
+      sessionStorage.removeItem('cf_guest_session')
+    }
   }
 
   await loadCashfreeSdk()
@@ -139,12 +160,17 @@ export async function triggerCashfreeOneClick(params: OneClickFlowParams): Promi
     throw new Error('Payment cancelled by user. Please try again.')
   }
 
-  const verifyResult = await verifyPayment({ orderId: cfOrderId })
+  const verifyResult = await verifyPayment({
+    orderId: cfOrderId,
+    ...(guestSessionId ? { guestSessionId } : {}),
+  })
+
   if (!params.isBuyNow && params.clearCart) {
     params.clearCart()
   }
   if (typeof window !== 'undefined') {
     sessionStorage.removeItem('cf_buy_now')
+    sessionStorage.removeItem('cf_guest_session')
   }
   clearStoredCoupon()
 

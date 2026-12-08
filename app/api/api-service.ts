@@ -153,7 +153,7 @@ export const createOneClickOrder = async (data: {
     }
 };
 
-export const verifyPayment = async (data: { orderId: string }) => {
+export const verifyPayment = async (data: { orderId: string; guestSessionId?: string }) => {
     try {
         const response = await apiClient.post(`${PAYMENTS}/verify`, data);
         return response.data;
