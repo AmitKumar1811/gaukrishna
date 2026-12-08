@@ -98,7 +98,8 @@ export default function WishlistPage() {
             productName: item.name,
             size: size,
             price: price,
-            quantity: 1
+            quantity: 1,
+            image: item.image || (typeof item.images?.[0] === 'string' ? item.images[0] : (item.images?.[0] as any)?.url),
         })
         toast.success('Added to cart')
     }

@@ -1,8 +1,9 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { toast } from 'sonner'
-import { clearCart as apiClearCart, checkStock } from '../app/api/api-service'
+import { clearCart as apiClearCart, checkStock, getProductById } from '../app/api/api-service'
+import { extractProductImageUrl, getProductById as getStaticProductById } from './products'
 
 export interface CartItem {
   productId: string
@@ -11,6 +12,7 @@ export interface CartItem {
   size: string
   price: number
   quantity: number
+  image?: string
 }
 
 export interface StockCheckItemResult {
@@ -61,6 +63,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [mounted, setMounted] = useState(false)
   const [stockStatus, setStockStatus] = useState<Record<string, StockCheckItemResult>>({})
+  const hydratedImageIdsRef = useRef<Set<string>>(new Set())
 
   // Load cart from localStorage on mount
   useEffect(() => {
@@ -75,6 +78,54 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, mounted])
 
+  // Backfill product images for items stored before `image` was persisted in cart state
+  useEffect(() => {
+    if (!mounted) return
+    const missingIds = Array.from(
+      new Set(
+        items
+          .filter((item) => !item.image && item.productId && !hydratedImageIdsRef.current.has(item.productId))
+          .map((item) => item.productId)
+      )
+    )
+    if (missingIds.length === 0) return
+
+    missingIds.forEach((id) => hydratedImageIdsRef.current.add(id))
+
+    let active = true
+    Promise.all(
+      missingIds.map(async (productId) => {
+        const fallbackProduct = getStaticProductById(productId)
+        if (fallbackProduct?.image) {
+          return [productId, fallbackProduct.image] as const
+        }
+        try {
+          const res = await getProductById(productId)
+          const raw = res?.data?.data || res?.data
+          const resolvedImage = extractProductImageUrl(raw)
+          return [productId, resolvedImage] as const
+        } catch {
+          return [productId, ''] as const
+        }
+      })
+    ).then((resolved) => {
+      if (!active) return
+      const imageMap = new Map(resolved.filter(([, url]) => Boolean(url)))
+      if (imageMap.size === 0) return
+      setItems((prev) =>
+        prev.map((item) =>
+          !item.image && imageMap.has(item.productId)
+            ? { ...item, image: imageMap.get(item.productId) }
+            : item
+        )
+      )
+    })
+
+    return () => {
+      active = false
+    }
+  }, [items, mounted])
+
   const addToCart = async (newItem: CartItem) => {
     if (newItem.quantity <= 0) return
     setItems((prevItems) => {
@@ -85,7 +136,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (existingItem) {
         return prevItems.map((item) =>
           item.productId === newItem.productId && item.variantId === newItem.variantId
-            ? { ...item, quantity: item.quantity + newItem.quantity }
+            ? {
+                ...item,
+                quantity: item.quantity + newItem.quantity,
+                image: newItem.image || item.image,
+              }
             : item
         )
       }

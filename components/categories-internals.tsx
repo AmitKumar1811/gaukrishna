@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { iconMap } from '@/lib/fallback-data'
-import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
+import { hasValidToken } from '@/lib/cashfree-checkout'
 
 export type CategoryItem = {
   icon: typeof LayoutGrid
@@ -253,7 +253,6 @@ function ProductTile({ product }: { product: DisplayProduct }) {
   const { items, addToCart, updateQuantity } = useCart()
   const router = useRouter()
 
-  const [buyNowLoading, setBuyNowLoading] = useState(false)
   const isOutOfStock = typeof product.stock === 'number' && product.stock <= 0
   const cartItem = items.find(item => item.productId === String(product.id))
   const cartQuantity = cartItem?.quantity || 0
@@ -271,7 +270,8 @@ function ProductTile({ product }: { product: DisplayProduct }) {
       productName: product.name,
       size: product.weight || 'Standard',
       price: product.price,
-      quantity: 1
+      quantity: 1,
+      image: product.image,
     })
   }
 
@@ -287,7 +287,7 @@ function ProductTile({ product }: { product: DisplayProduct }) {
     }
   }
 
-  const handleBuyNow = async (e: React.MouseEvent) => {
+  const handleBuyNow = (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isOutOfStock) {
@@ -295,22 +295,14 @@ function ProductTile({ product }: { product: DisplayProduct }) {
       return
     }
     const maxQty = typeof product.stock === 'number' ? Math.min(Math.max(1, cartQuantity), product.stock) : Math.max(1, cartQuantity)
-    const fallbackUrl = `/checkout?type=buynow&productId=${product.id}&quantity=${maxQty}`
+    const checkoutUrl = `/checkout?type=buynow&productId=${product.id}&quantity=${maxQty}`
 
-    setBuyNowLoading(true)
-    try {
-      await triggerCashfreeOneClick({
-        productId: String(product.id),
-        quantity: maxQty,
-        isBuyNow: true,
-        onSuccessRedirect: (url) => router.push(url),
-        onFallbackToCheckout: () => router.push(fallbackUrl),
-      })
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || 'Unable to start 1-click checkout')
-    } finally {
-      setBuyNowLoading(false)
+    if (!hasValidToken()) {
+      router.push(`/login?redirect=${encodeURIComponent(checkoutUrl)}`)
+      return
     }
+
+    router.push(checkoutUrl)
   }
 
   return (
@@ -401,10 +393,10 @@ function ProductTile({ product }: { product: DisplayProduct }) {
             )}
             <Button
               onClick={handleBuyNow}
-              disabled={isOutOfStock || buyNowLoading}
+              disabled={isOutOfStock}
               className="bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-8 px-1.5 sm:px-2 text-[10px] sm:text-xs tracking-wider uppercase rounded-md transition-colors flex-1 disabled:opacity-50"
             >
-              {buyNowLoading ? 'PAYING...' : 'BUY NOW'}
+              BUY NOW
             </Button>
           </div>
         </div>

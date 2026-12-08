@@ -5,7 +5,20 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Footer } from '@/components/footer'
 import { useCart } from '@/lib/cart-context'
 import { Button } from '@/components/ui/button'
-import { AlertTriangle, Check, CreditCard } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CreditCard,
+  Lock,
+  MapPin,
+  Pencil,
+  Plus,
+  ShieldCheck,
+  Tag,
+  Trash2,
+  Truck,
+} from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import {
@@ -23,6 +36,8 @@ import {
 } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon, storeCoupon, type AppliedCoupon } from '@/lib/coupon-storage'
 import { loadCashfreeSdk, persistAuthSessionFromResponse } from '@/lib/cashfree-checkout'
+import { extractProductImageUrl } from '@/lib/products'
+import { OrderSummaryItemRow } from '@/components/order-summary-item'
 import { syncPaymentStatus } from '@/app/api/api-service'
 import { normalizeIndianPhone, validateIndianPhone } from '@/lib/validation'
 import { IndianPhoneInput } from '@/components/ui/indian-phone-input'
@@ -266,7 +281,8 @@ function CheckoutForm() {
       productName: buyNowProduct.name || buyNowProduct.title || 'Product',
       size: buyNowSize,
       price: buyNowUnitPrice,
-      quantity: buyNowQuantity
+      quantity: buyNowQuantity,
+      image: extractProductImageUrl(buyNowProduct),
     }] : [])
     : items
 
@@ -774,155 +790,240 @@ function CheckoutForm() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <main className="flex-1">
-        <div className="max-w-6xl mx-auto px-4 py-8">
-          {/* Breadcrumb */}
-          <div className="mb-6 flex items-center gap-2 text-sm">
-            <Link href="/" className="text-primary hover:underline">Home</Link>
-            <span className="text-muted-foreground">/</span>
-            <Link href="/products" className="text-primary hover:underline">Products</Link>
-            <span className="text-muted-foreground">/</span>
-            <Link href="/cart" className="text-primary hover:underline">Cart</Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-muted-foreground">Checkout</span>
-          </div>
-          <h1 className="text-3xl font-bold text-primary mb-8">Checkout</h1>
+    <div className="min-h-screen flex flex-col bg-[#f7faf8]">
+      <main className="flex-1 pb-24 lg:pb-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+          {/* Top Breadcrumb + Stepper Header */}
+          <div className="mb-6 sm:mb-8">
+            <div className="mb-3 flex items-center gap-2 text-xs sm:text-sm">
+              <Link href="/" className="text-[#1a5f48] hover:underline font-medium">Home</Link>
+              <span className="text-gray-400">/</span>
+              <Link href="/products" className="text-[#1a5f48] hover:underline font-medium">Products</Link>
+              <span className="text-gray-400">/</span>
+              {!isBuyNow && (
+                <>
+                  <Link href="/cart" className="text-[#1a5f48] hover:underline font-medium">Cart</Link>
+                  <span className="text-gray-400">/</span>
+                </>
+              )}
+              <span className="text-muted-foreground">Checkout</span>
+            </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Checkout Form */}
-            <div className="lg:col-span-2">
-              <div className="space-y-8">
-                {/* Saved Addresses */}
-                <div className="bg-card border border-border rounded-lg p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h2 className="text-xl font-bold text-foreground">Your Addresses</h2>
-                      {addresses.length === 0 && (
-                        <p className="text-sm text-muted-foreground mt-1">
-                          No saved addresses yet. Add one to continue.
-                        </p>
-                      )}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#143d2e] tracking-tight">
+                  Secure Checkout
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1 inline-flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-[#1a5f48]" />
+                  256-bit encrypted checkout powered by Cashfree
+                </p>
+              </div>
+
+              {/* Clean 3-Step Indicator */}
+              <div className="inline-flex items-center gap-2 sm:gap-3 bg-white border border-gray-200/80 rounded-full px-3.5 py-2 shadow-xs w-fit">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1a5f48]">
+                  <span className="w-5 h-5 rounded-full bg-[#1a5f48] text-white flex items-center justify-center text-[10px]">
+                    {selectedAddressId ? <Check className="w-3 h-3" /> : '1'}
+                  </span>
+                  Address
+                </span>
+                <span className="w-4 h-px bg-gray-300" />
+                <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${selectedAddressId ? 'text-[#1a5f48]' : 'text-gray-400'}`}>
+                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${selectedAddressId ? 'bg-[#1a5f48] text-white' : 'bg-gray-100 text-gray-500'}`}>
+                    2
+                  </span>
+                  Payment
+                </span>
+                <span className="w-4 h-px bg-gray-300" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400">
+                  <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-[10px]">
+                    3
+                  </span>
+                  Done
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left Column: Delivery Address + Payment Method */}
+            <div className="lg:col-span-7 space-y-6">
+              {/* Step 1: Delivery Address Card (Saved Addresses + Collapsible Add/Edit Form unified) */}
+              <div className="bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-[#e9f5ef] text-[#1a5f48] flex items-center justify-center shrink-0">
+                      <MapPin className="w-4 h-4" />
                     </div>
-                    <Badge variant="secondary" className="text-xs">
-                      {isLoadingAddresses ? 'Loading...' : `${addresses.length} saved`}
-                    </Badge>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h2 className="text-lg font-bold text-gray-900">Delivery Address</h2>
+                        <Badge variant="secondary" className="text-[11px] bg-[#eef6f2] text-[#1a5f48] border-0">
+                          {isLoadingAddresses ? 'Loading...' : `${addresses.length} saved`}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {addresses.length === 0
+                          ? 'Add a delivery address to place your order'
+                          : 'Select where you want your order delivered'}
+                      </p>
+                    </div>
                   </div>
-                  <div className="grid gap-3 md:grid-cols-2">
+
+                  {!showAddressForm && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setEditingAddressId(null)
+                        setShowAddressForm(true)
+                      }}
+                      className="rounded-full border-[#1a5f48]/30 text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white text-xs font-bold gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add New Address
+                    </Button>
+                  )}
+                </div>
+
+                {/* Saved Addresses Grid */}
+                {addresses.length > 0 && (
+                  <div className="grid gap-3 sm:grid-cols-2">
                     {addresses.map((addr) => {
                       const id = addr._id || addr.id
                       const isSelected = selectedAddressId === id
                       return (
-                        <Card
+                        <div
                           key={id}
-                          className={`p-4 border-2 cursor-pointer transition-colors ${isSelected ? 'border-primary bg-primary/5' : 'border-border'
-                            }`}
                           onClick={() => setSelectedAddressId(id)}
+                          className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                            isSelected
+                              ? 'border-[#1a5f48] bg-[#f4faf7] shadow-xs'
+                              : 'border-gray-200/80 bg-white hover:border-[#1a5f48]/40'
+                          }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex items-center gap-2">
-                                {addr.type && (
-                                  <Badge variant="outline" className="text-[11px] uppercase tracking-wide">
-                                    {addr.type}
-                                  </Badge>
-                                )}
-                                {addr.isDefault && (
-                                  <Badge className="text-[11px] bg-primary text-white">Default</Badge>
-                                )}
-                              </div>
-                              <p className="mt-1 font-semibold text-foreground">
-                                {addr.name || `${addr.firstName || ''} ${addr.lastName || ''}`.trim()}
-                              </p>
-                              <p className="text-sm text-muted-foreground">{addr.phone}</p>
-                              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                                {addr.addressLine1 || addr.address}
-                                {addr.addressLine2 ? `, ${addr.addressLine2}` : ''}
-                                {addr.area ? `, ${addr.area}` : ''}
-                                {addr.landmark ? `, ${addr.landmark}` : ''}
-                                {addr.city ? `, ${addr.city}` : ''}
-                                {addr.state ? `, ${addr.state}` : ''}
-                                {addr.country ? `, ${addr.country}` : ''}
-                                {addr.pincode ? ` - ${addr.pincode}` : ''}
-                              </p>
-                              {addr.email && (
-                                <p className="text-xs text-muted-foreground mt-1">{addr.email}</p>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {addr.type && (
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-700">
+                                  {addr.type}
+                                </span>
+                              )}
+                              {addr.isDefault && (
+                                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#1a5f48] text-white">
+                                  Default
+                                </span>
                               )}
                             </div>
-                            {isSelected && <Check className="h-5 w-5 text-primary" />}
+                            <span
+                              className={`w-5 h-5 rounded-full flex items-center justify-center border transition-colors shrink-0 ${
+                                isSelected
+                                  ? 'bg-[#1a5f48] border-[#1a5f48] text-white'
+                                  : 'border-gray-300 bg-white'
+                              }`}
+                            >
+                              {isSelected && <Check className="w-3 h-3" />}
+                            </span>
                           </div>
-                          <div className="flex gap-3 mt-3">
+
+                          <p className="mt-2.5 font-bold text-sm text-gray-900">
+                            {addr.name || `${addr.firstName || ''} ${addr.lastName || ''}`.trim()}
+                          </p>
+                          <p className="text-xs font-semibold text-[#1a5f48] mt-0.5">{addr.phone}</p>
+                          <p className="text-xs text-gray-600 mt-2 leading-relaxed">
+                            {addr.addressLine1 || addr.address}
+                            {addr.addressLine2 ? `, ${addr.addressLine2}` : ''}
+                            {addr.area ? `, ${addr.area}` : ''}
+                            {addr.landmark ? `, ${addr.landmark}` : ''}
+                            {addr.city ? `, ${addr.city}` : ''}
+                            {addr.state ? `, ${addr.state}` : ''}
+                            {addr.country ? `, ${addr.country}` : ''}
+                            {addr.pincode ? ` - ${addr.pincode}` : ''}
+                          </p>
+                          {addr.email && (
+                            <p className="text-[11px] text-gray-400 mt-1 truncate">{addr.email}</p>
+                          )}
+
+                          <div className="flex items-center gap-3 mt-3 pt-2.5 border-t border-gray-100">
                             <button
                               type="button"
-                              className="text-sm text-primary hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1a5f48] hover:underline cursor-pointer"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 handleEditAddress(addr)
                               }}
                             >
+                              <Pencil className="w-3 h-3" />
                               Edit
                             </button>
                             <button
                               type="button"
-                              className="text-sm text-destructive hover:underline"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:underline cursor-pointer"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 handleDeleteAddress(id)
                               }}
                             >
+                              <Trash2 className="w-3 h-3" />
                               Delete
                             </button>
                           </div>
-                        </Card>
+                        </div>
                       )
                     })}
-                    {!addresses.length && !isLoadingAddresses && (
-                      <p className="text-sm text-muted-foreground">No saved addresses. Add one below.</p>
-                    )}
                   </div>
-                </div>
+                )}
 
-                {/* Add / Edit Address */}
-                <div className="bg-card border border-border rounded-lg p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="text-xl font-bold text-foreground">
-                      {editingAddressId ? 'Edit Address' : 'Add a New Address'}
-                    </h2>
-                    {editingAddressId && (
-                      <button
-                        type="button"
-                        className="text-sm text-primary hover:underline"
-                        onClick={resetForm}
-                      >
-                        Cancel edit
-                      </button>
-                    )}
-                  </div>
-                  {!showAddressForm ? (
+                {!addresses.length && !isLoadingAddresses && !showAddressForm && (
+                  <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/70 p-6 text-center space-y-3">
+                    <p className="text-sm font-medium text-gray-600">
+                      No saved delivery addresses found.
+                    </p>
                     <Button
                       type="button"
-                      variant="outline"
-                      className="w-full border-primary text-primary"
                       onClick={() => setShowAddressForm(true)}
+                      className="rounded-full bg-[#1a5f48] hover:bg-[#144a38] text-white text-xs font-bold px-5"
                     >
-                      Add Address
+                      <Plus className="w-4 h-4 mr-1.5" />
+                      Add Delivery Address
                     </Button>
-                  ) : (
-                    <form onSubmit={handleSaveAddress} className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                  </div>
+                )}
+
+                {/* Unified Inline Add / Edit Address Form */}
+                {showAddressForm && (
+                  <div className={`${addresses.length > 0 ? 'mt-5 pt-5 border-t border-gray-100' : ''}`}>
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="text-sm font-bold text-gray-900">
+                        {editingAddressId ? 'Edit Delivery Address' : 'Add a New Delivery Address'}
+                      </h3>
+                      <button
+                        type="button"
+                        className="text-xs font-semibold text-gray-500 hover:text-gray-800 underline cursor-pointer"
+                        onClick={resetForm}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleSaveAddress} className="space-y-3.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <Input
                           name="name"
                           placeholder="Full Name"
                           value={formData.name}
                           onChange={handleInputChange}
+                          className="h-10 rounded-xl"
                           required
                         />
                         <Select
                           value={formData.type}
                           onValueChange={(val) => setFormData((p) => ({ ...p, type: val }))}
                         >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Type" />
+                          <SelectTrigger className="h-10 rounded-xl">
+                            <SelectValue placeholder="Address Type" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="Home">Home</SelectItem>
@@ -932,9 +1033,11 @@ function CheckoutForm() {
                           </SelectContent>
                         </Select>
                       </div>
+
                       {addressError && (
-                        <p className="text-sm text-destructive">{addressError}</p>
+                        <p className="text-xs font-medium text-destructive">{addressError}</p>
                       )}
+
                       <div>
                         <IndianPhoneInput
                           id="checkout-phone"
@@ -952,33 +1055,38 @@ function CheckoutForm() {
                           }}
                           onBlur={handlePhoneBlur}
                           error={Boolean(phoneError)}
-                          heightClassName="[&_.react-tel-input_.form-control]:!h-10"
+                          heightClassName="[&_.react-tel-input_.form-control]:!h-10 [&_.react-tel-input_.form-control]:!rounded-xl"
                           placeholder="Phone Number (10-digit mobile)"
                           required
                         />
                         {phoneError && (
-                          <p className="text-sm text-destructive mt-1">{phoneError}</p>
+                          <p className="text-xs text-destructive mt-1">{phoneError}</p>
                         )}
                       </div>
+
                       <Input
                         name="addressLine1"
-                        placeholder="Address Line 1"
+                        placeholder="House / Flat No., Building, Street"
                         value={formData.addressLine1}
                         onChange={handleInputChange}
+                        className="h-10 rounded-xl"
                         required
                       />
                       <Input
                         name="addressLine2"
-                        placeholder="Address Line 2 (optional)"
+                        placeholder="Area, Colony, Landmark (optional)"
                         value={formData.addressLine2}
                         onChange={handleInputChange}
+                        className="h-10 rounded-xl"
                       />
-                      <div className="grid grid-cols-3 gap-4">
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                         <Input
                           name="city"
                           placeholder="City"
                           value={formData.city}
                           onChange={handleInputChange}
+                          className="h-10 rounded-xl"
                           required
                         />
                         <Input
@@ -986,160 +1094,151 @@ function CheckoutForm() {
                           placeholder="State"
                           value={formData.state}
                           onChange={handleInputChange}
+                          className="h-10 rounded-xl"
                           required
                         />
                         <Input
                           name="pincode"
-                          placeholder="Pincode"
+                          placeholder="6-digit Pincode"
                           value={formData.pincode}
                           onChange={handleInputChange}
+                          className="h-10 rounded-xl"
                           required
                         />
                       </div>
+
                       <Input
                         name="country"
                         placeholder="Country"
                         value={formData.country}
                         onChange={handleInputChange}
+                        className="h-10 rounded-xl"
                       />
-                      <div className="flex gap-3">
+
+                      <div className="flex gap-3 pt-1">
                         <Button
                           type="submit"
-                          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+                          className="flex-1 rounded-xl h-10 bg-[#1a5f48] text-white hover:bg-[#144a38] font-semibold"
                           disabled={isSavingAddress}
                         >
                           {isSavingAddress ? 'Saving...' : editingAddressId ? 'Update Address' : 'Save Address'}
                         </Button>
                         <Button
                           type="button"
-                          variant="ghost"
+                          variant="outline"
                           onClick={resetForm}
-                          className="flex-1"
+                          className="rounded-xl h-10 px-5"
                         >
                           Cancel
                         </Button>
                       </div>
                     </form>
-                  )}
-                </div>
-
-                <div className="bg-card border border-border rounded-lg p-6">
-                  <h2 className="text-xl font-bold text-foreground mb-4">Order Items</h2>
-                  <div className="space-y-3">
-                    {isBuyNow && isLoadingBuyNow && (
-                      <p className="text-sm text-muted-foreground">Loading product details...</p>
-                    )}
-                    {isBuyNow && buyNowError && (
-                      <p className="text-sm text-destructive">{buyNowError}</p>
-                    )}
-                    {displayItems.map((item) => (
-                      <div
-                        key={`${item.productId}-${item.variantId}`}
-                        className="flex justify-between items-center pb-3 border-b border-border last:border-0"
-                      >
-                        <div>
-                          <p className="font-medium text-foreground">{item.productName}</p>
-                          <p className="text-sm text-muted-foreground">{item.size} × {item.quantity}</p>
-                        </div>
-                        <p className="font-semibold text-foreground">
-                          ₹{(item.price * item.quantity).toLocaleString()}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Payment Method */}
-                <div className="bg-card border border-border rounded-lg p-6">
-                  <h2 className="text-xl font-bold text-foreground mb-4">Payment Method</h2>
-                  <div className="grid grid-cols-1 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('PREPAID')}
-                      className="flex items-start gap-3 p-4 rounded-lg border text-left transition-all border-primary ring-2 ring-primary/20 bg-primary/5"
-                    >
-                      <CreditCard className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-sm text-foreground">Online Payment</span>
-                          <Check className="h-4 w-4 text-primary shrink-0" />
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-1">UPI, Cards, Netbanking via Cashfree</p>
-                      </div>
-                    </button>
-                  </div>
-                </div>
-
-                {(stockIssueError || checkoutError) && (
-                  <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                    <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
-                    <div className="flex-1">
-                      <p className="font-semibold">Unable to proceed with order</p>
-                      <p>{checkoutError || stockIssueError}</p>
-                      {!isBuyNow && stockIssueError && (
-                        <Link href="/cart" className="mt-1 inline-block font-semibold underline text-red-900">
-                          Review your cart
-                        </Link>
-                      )}
-                    </div>
                   </div>
                 )}
-
-                <Button
-                  type="button"
-                  onClick={handlePlaceOrder}
-                  disabled={
-                    !selectedAddressId ||
-                    placingOrder ||
-                    paymentLoading ||
-                    Boolean(stockIssueError) ||
-                    (isBuyNow && (!buyNowProduct || isLoadingBuyNow || Boolean(buyNowError)))
-                  }
-                  className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-12 text-base"
-                >
-                  {paymentLoading
-                    ? 'Opening payment...'
-                    : placingOrder
-                      ? 'Placing order...'
-                      : paymentMethod === 'COD'
-                        ? `Place COD Order (₹${finalTotal.toLocaleString()})`
-                        : 'Place Order'}
-                </Button>
               </div>
+
+              {/* Step 2: Payment Method Card */}
+              <div className="bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-9 h-9 rounded-xl bg-[#e9f5ef] text-[#1a5f48] flex items-center justify-center shrink-0">
+                    <CreditCard className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900">Payment Method</h2>
+                    <p className="text-xs text-muted-foreground">Instant online checkout via Cashfree</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('PREPAID')}
+                  className="w-full flex items-center justify-between gap-3 p-4 rounded-xl border-2 border-[#1a5f48] bg-[#f4faf7] text-left transition-all"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="w-5 h-5 mt-0.5 rounded-full bg-[#1a5f48] text-white flex items-center justify-center shrink-0">
+                      <Check className="w-3 h-3" />
+                    </span>
+                    <div>
+                      <span className="font-bold text-sm text-gray-900 block">
+                        Online Payment (Prepaid)
+                      </span>
+                      <span className="text-xs text-gray-600 mt-0.5 block">
+                        Google Pay, PhonePe, Paytm, UPI, Credit/Debit Cards &amp; Netbanking
+                      </span>
+                    </div>
+                  </div>
+                  <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-white border border-[#cde8d9] text-[#1a5f48] shrink-0">
+                    Instant
+                  </span>
+                </button>
+              </div>
+
+              {(stockIssueError || checkoutError) && (
+                <div className="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                  <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold">Unable to proceed with order</p>
+                    <p>{checkoutError || stockIssueError}</p>
+                    {!isBuyNow && stockIssueError && (
+                      <Link href="/cart" className="mt-1 inline-block font-semibold underline text-red-900">
+                        Review your cart
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Order Summary */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-20 bg-card border border-border rounded-lg p-6">
-                <h2 className="text-lg font-bold text-foreground mb-6">Order Summary</h2>
+            {/* Right Column: Sticky Order Summary + Pay CTA */}
+            <div className="lg:col-span-5">
+              <div className="sticky top-24 bg-white border border-gray-200/80 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+                <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+                  <h2 className="text-lg font-bold text-gray-900">Order Summary</h2>
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {displayItems.reduce((acc, item) => acc + item.quantity, 0)} items
+                  </span>
+                </div>
 
-                <div className="space-y-3 mb-6 pb-6 border-b border-border">
+                {/* Items List */}
+                <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+                  {isBuyNow && isLoadingBuyNow && (
+                    <p className="text-sm text-muted-foreground">Loading product details...</p>
+                  )}
+                  {isBuyNow && buyNowError && (
+                    <p className="text-sm text-destructive">{buyNowError}</p>
+                  )}
                   {displayItems.map((item) => (
-                    <div key={`${item.productId}-${item.variantId}`} className="text-sm">
-                      <div className="flex justify-between gap-2 mb-1">
-                        <span className="text-muted-foreground">
-                          {item.productName} ({item.size}) × {item.quantity}
-                        </span>
-                        <span className="text-foreground font-medium shrink-0">
-                          ₹{(item.price * item.quantity).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
+                    <OrderSummaryItemRow
+                      key={`${item.productId}-${item.variantId}`}
+                      productName={item.productName}
+                      size={item.size}
+                      price={item.price}
+                      quantity={item.quantity}
+                      image={item.image}
+                    />
                   ))}
                 </div>
 
-                <div className="mb-5">
-                  <label className="text-sm font-semibold text-foreground mb-2 block">Coupon</label>
+                {/* Coupon Section */}
+                <div className="pt-4 border-t border-gray-100">
+                  <label className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-[#1a5f48]" />
+                    Promo Coupon
+                  </label>
                   <div className="flex gap-2">
                     <input
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                      placeholder="Enter code"
-                      className="flex-1 border border-border rounded-md px-3 py-2 text-sm uppercase"
+                      placeholder="Enter coupon code"
+                      className="flex-1 min-w-0 border border-gray-200 rounded-xl px-3.5 py-2 text-sm uppercase bg-gray-50/60 focus:bg-white focus:outline-none focus:border-[#1a5f48]"
                       disabled={Boolean(appliedCoupon)}
                     />
                     {appliedCoupon ? (
-                      <button type="button" onClick={handleRemoveCoupon} className="text-sm font-semibold text-destructive">
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="px-3.5 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold cursor-pointer"
+                      >
                         Remove
                       </button>
                     ) : (
@@ -1147,48 +1246,91 @@ function CheckoutForm() {
                         type="button"
                         onClick={handleApplyCoupon}
                         disabled={couponLoading}
-                        className="px-3 py-2 rounded-md bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-60"
+                        className="px-4 py-2 rounded-xl bg-[#1a5f48] hover:bg-[#144a38] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
                       >
                         {couponLoading ? '...' : 'Apply'}
                       </button>
                     )}
                   </div>
                   {couponError && <p className="text-xs text-destructive mt-2">{couponError}</p>}
-                  {appliedCoupon && <p className="text-xs text-primary mt-2">{appliedCoupon.message || `${appliedCoupon.code} applied`}</p>}
+                  {appliedCoupon && (
+                    <p className="text-xs text-[#1a5f48] font-medium mt-2">
+                      {appliedCoupon.message || `${appliedCoupon.code} applied`}
+                    </p>
+                  )}
                 </div>
 
-                <div className="space-y-3 mb-6">
-                  <div className="flex justify-between text-sm">
+                {/* Price Breakdown */}
+                <div className="space-y-2.5 pt-4 border-t border-gray-100 text-sm">
+                  <div className="flex justify-between">
                     <span className="text-muted-foreground">Subtotal</span>
-                    <span className="text-foreground">₹{displayTotalPrice.toLocaleString()}</span>
+                    <span className="font-medium text-gray-900">₹{displayTotalPrice.toLocaleString()}</span>
                   </div>
                   {discount > 0 && (
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between">
                       <span className="text-muted-foreground">Coupon ({appliedCoupon?.code})</span>
-                      <span className="text-primary font-semibold">-₹{discount.toLocaleString()}</span>
+                      <span className="text-[#1a5f48] font-bold">-₹{discount.toLocaleString()}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between">
                     <span className="text-muted-foreground">Shipping</span>
-                    <span className="text-foreground">{deliveryFee > 0 ? `₹${deliveryFee}` : 'Free'}</span>
+                    <span className={deliveryFee > 0 ? 'font-medium text-gray-900' : 'font-bold text-[#1a5f48]'}>
+                      {deliveryFee > 0 ? `₹${deliveryFee}` : 'FREE'}
+                    </span>
                   </div>
                   {codFee > 0 && (
-                    <div className="flex justify-between text-sm">
+                    <div className="flex justify-between">
                       <span className="text-muted-foreground">COD Charge</span>
-                      <span className="text-foreground">₹{codFee}</span>
+                      <span className="font-medium text-gray-900">₹{codFee}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Tax</span>
-                    <span className="text-foreground">Included in price</span>
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>Taxes</span>
+                    <span>Included in price</span>
                   </div>
                 </div>
 
-                <div className="border-t border-border pt-4">
-                  <div className="flex justify-between font-bold">
-                    <span className="text-foreground">Total</span>
-                    <span className="text-primary text-lg">
+                {/* Grand Total + Primary Pay CTA */}
+                <div className="pt-4 border-t border-gray-200 space-y-4">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-base font-bold text-gray-900">Total Payable</span>
+                    <span className="text-2xl font-extrabold text-[#143d2e]">
                       ₹{finalTotal.toLocaleString()}
+                    </span>
+                  </div>
+
+                  <Button
+                    type="button"
+                    onClick={handlePlaceOrder}
+                    disabled={
+                      !selectedAddressId ||
+                      placingOrder ||
+                      paymentLoading ||
+                      Boolean(stockIssueError) ||
+                      (isBuyNow && (!buyNowProduct || isLoadingBuyNow || Boolean(buyNowError)))
+                    }
+                    className="w-full rounded-full bg-[#1a5f48] hover:bg-[#144a38] text-white h-12 text-sm sm:text-base font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
+                  >
+                    {paymentLoading ? (
+                      'Opening Cashfree Payment...'
+                    ) : placingOrder ? (
+                      'Creating Order...'
+                    ) : (
+                      <span className="inline-flex items-center gap-2">
+                        Pay ₹{finalTotal.toLocaleString()} Securely
+                        <ArrowRight className="w-4 h-4" />
+                      </span>
+                    )}
+                  </Button>
+
+                  <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-gray-500">
+                    <span className="inline-flex items-center gap-1.5 justify-center bg-gray-50 rounded-lg py-1.5 px-2">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#1a5f48] shrink-0" />
+                      100% Pure &amp; Authentic
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 justify-center bg-gray-50 rounded-lg py-1.5 px-2">
+                      <Truck className="w-3.5 h-3.5 text-[#1a5f48] shrink-0" />
+                      Fast Pan-India Dispatch
                     </span>
                   </div>
                 </div>

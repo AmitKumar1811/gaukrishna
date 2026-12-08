@@ -186,6 +186,7 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
         size: selectedVariant.size,
         price: selectedVariant.price,
         quantity: displayQuantity,
+        image: product.image || product.images?.[0],
       })
       setAddedToCart(true)
       setTimeout(() => setAddedToCart(false), 2000)

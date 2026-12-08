@@ -248,6 +248,17 @@ export function getAllCategories(): string[] {
   return Array.from(new Set(products.map((p) => p.category)))
 }
 
+export function extractProductImageUrl(product: any): string {
+  if (!product) return '/placeholder.svg'
+  if (typeof product.image === 'string' && product.image.trim()) return product.image.trim()
+  if (Array.isArray(product.images) && product.images.length > 0) {
+    const first = product.images[0]
+    if (typeof first === 'string' && first.trim()) return first.trim()
+    if (first && typeof first.url === 'string' && first.url.trim()) return first.url.trim()
+  }
+  return '/placeholder.svg'
+}
+
 export function mapApiProductToProduct(item: any): Product {
   const numericStock = typeof item.stock === 'number' ? item.stock : undefined
   const formattedWeight = item.weight

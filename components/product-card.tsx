@@ -39,7 +39,8 @@ export function ProductCard({ product }: ProductCardProps) {
       productName: product.name,
       size: defaultVariant.size,
       price: defaultVariant.price,
-      quantity: 1
+      quantity: 1,
+      image: product.image,
     })
   }
 
