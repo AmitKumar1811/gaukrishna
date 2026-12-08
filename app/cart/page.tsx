@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import { validateCoupon } from '@/app/api/api-service'
 import { clearStoredCoupon, getStoredCoupon, storeCoupon, type AppliedCoupon } from '@/lib/coupon-storage'
 import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
+import { OneClickBuyButton } from '@/components/product/one-click-buy-button'
 
 export default function CartPage() {
   const router = useRouter()
@@ -371,17 +372,13 @@ export default function CartPage() {
                   </Button>
                 ) : (
                   <>
-                    <Button
-                      type="button"
+                    <OneClickBuyButton
                       onClick={handleOneClickCartCheckout}
-                      disabled={oneClickLoading}
-                      className="w-full bg-[#1a5f48] text-white hover:bg-[#154d3b] mb-2.5 font-bold"
-                    >
-                      <span className="flex items-center justify-center gap-2">
-                        <Zap size={16} />
-                        {oneClickLoading ? 'Opening 1-Click Checkout...' : '1-Click Express Checkout'}
-                      </span>
-                    </Button>
+                      loading={oneClickLoading}
+                      label="1-CLICK CHECKOUT"
+                      loadingLabel="OPENING CHECKOUT..."
+                      className="mb-2.5"
+                    />
                     <Link href="/checkout" className="w-full block">
                       <Button variant="outline" className="w-full border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48]/5 mb-3">
                         <span className="flex items-center justify-center gap-2">

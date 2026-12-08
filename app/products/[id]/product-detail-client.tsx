@@ -10,6 +10,8 @@ import { useRouter } from 'next/navigation'
 
 import { getProductBySlug } from '@/app/api/api-service'
 import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
+import { OneClickBuyButton } from '@/components/product/one-click-buy-button'
+import { DeliveryCheckCard } from '@/components/product/delivery-check-card'
 import { toast } from 'sonner'
 
 function normalizeRichHtml(html: string): string {
@@ -33,6 +35,7 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
   )
   const [addedToCart, setAddedToCart] = useState(false)
   const [buyNowLoading, setBuyNowLoading] = useState(false)
+  const [selectedQty, setSelectedQty] = useState(1)
   const [isLoading, setIsLoading] = useState(!initialProduct)
   const [isZoomed, setIsZoomed] = useState(false)
   const [zoomStyle, setZoomStyle] = useState<React.CSSProperties>({})
@@ -161,11 +164,14 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
 
   const cartItem = product && selectedVariant ? items.find(item => item.productId === product.id && item.variantId === selectedVariant.id) : null;
   const cartQuantity = cartItem?.quantity || 0;
-  const displayQuantity = Math.max(1, cartQuantity);
   const availableStock = selectedVariant && typeof selectedVariant.stock === 'number'
     ? selectedVariant.stock
     : product.stock;
   const isOutOfStock = typeof availableStock === 'number' && availableStock <= 0;
+  const clampedLocalQty = typeof availableStock === 'number' && availableStock > 0
+    ? Math.min(selectedQty, availableStock)
+    : selectedQty;
+  const displayQuantity = cartQuantity > 0 ? cartQuantity : Math.max(1, clampedLocalQty);
 
   const handleAddToCart = async () => {
     if (isOutOfStock) {
@@ -179,7 +185,7 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
         productName: product.name,
         size: selectedVariant.size,
         price: selectedVariant.price,
-        quantity: 1,
+        quantity: displayQuantity,
       })
       setAddedToCart(true)
       setTimeout(() => setAddedToCart(false), 2000)
@@ -188,11 +194,15 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
 
   const handleQuantityChange = async (newQty: number) => {
     if (!product || !selectedVariant) return
-    if (newQty > cartQuantity && typeof availableStock === 'number' && newQty > availableStock) {
+    if (newQty > displayQuantity && typeof availableStock === 'number' && newQty > availableStock) {
       toast.error(`Only ${availableStock} available in stock`)
       return
     }
-    await updateQuantity(product.id, selectedVariant.id, newQty)
+    if (cartQuantity > 0) {
+      await updateQuantity(product.id, selectedVariant.id, newQty)
+    } else {
+      setSelectedQty(Math.max(1, newQty))
+    }
   }
 
   const handleBuyNow = async () => {
@@ -488,53 +498,68 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
                 </div>
               )}
 
-              {/* Buttons */}
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8">
-                {cartQuantity > 0 && selectedVariant ? (
-                  <div className="w-full sm:w-auto sm:flex-1 flex items-center justify-between border-2 border-[#1a5f48] rounded-md px-4 h-12 min-h-[48px] bg-white">
-                    <button 
-                      onClick={() => handleQuantityChange(cartQuantity - 1)} 
-                      className="p-1 hover:bg-[#f0f0f0] rounded-md transition-colors text-[#1a5f48]"
+              {/* Action Buttons: Qty + Add to Cart, then Full-Width BUY NOW with GPay/PhonePe/Paytm */}
+              <div className="space-y-3 mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-between border border-gray-300 rounded-full px-3 h-12 min-w-[118px] bg-white shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleQuantityChange(displayQuantity - 1)}
+                      disabled={isOutOfStock || (cartQuantity === 0 && displayQuantity <= 1)}
+                      aria-label="Decrease quantity"
+                      className="p-1 hover:bg-gray-100 rounded-full transition-colors text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <Minus size={20} />
+                      <Minus size={16} />
                     </button>
-                    <span className="font-bold text-[#1a5f48] text-lg text-center">{cartQuantity}</span>
-                    <button 
-                      onClick={() => handleQuantityChange(cartQuantity + 1)} 
-                      disabled={typeof availableStock === 'number' && cartQuantity >= availableStock}
-                      className="p-1 hover:bg-[#f0f0f0] rounded-md transition-colors text-[#1a5f48] disabled:opacity-40 disabled:cursor-not-allowed"
+                    <span className="font-bold text-gray-900 text-sm sm:text-base px-2 text-center">
+                      {displayQuantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleQuantityChange(displayQuantity + 1)}
+                      disabled={
+                        isOutOfStock ||
+                        (typeof availableStock === 'number' && displayQuantity >= availableStock)
+                      }
+                      aria-label="Increase quantity"
+                      className="p-1 hover:bg-gray-100 rounded-full transition-colors text-gray-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
-                      <Plus size={20} />
+                      <Plus size={16} />
                     </button>
                   </div>
-                ) : (
+
                   <Button
+                    type="button"
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    variant="outline"
                     size="lg"
-                    className="w-full sm:w-auto sm:flex-1 border-[#1a5f48] text-[#1a5f48] hover:bg-[#1a5f48] hover:text-white font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
+                    className="flex-1 bg-[#1a5f48] text-white hover:bg-[#144a38] font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-full transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {isOutOfStock ? (
                       'Out of Stock'
-                    ) : addedToCart ? (
+                    ) : addedToCart || cartQuantity > 0 ? (
                       <span className="flex items-center gap-2">
-                        <Check size={20} /> Added to Cart
+                        <Check size={18} />
+                        {addedToCart ? 'Added to Cart' : `In Cart (${cartQuantity}) • Add More`}
                       </span>
                     ) : (
                       'Add to Cart'
                     )}
                   </Button>
-                )}
-                
-                <Button
+                </div>
+
+                <OneClickBuyButton
                   onClick={handleBuyNow}
-                  disabled={isOutOfStock || buyNowLoading}
-                  size="lg"
-                  className="w-full sm:w-auto sm:flex-1 bg-[#1a5f48] text-white hover:bg-[#154d3b] font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-md transition-colors disabled:opacity-50"
-                >
-                  {buyNowLoading ? 'Opening Checkout...' : 'Buy Now'}
-                </Button>
+                  disabled={isOutOfStock}
+                  loading={buyNowLoading}
+                  label="BUY NOW"
+                  loadingLabel="OPENING CHECKOUT..."
+                />
+              </div>
+
+              {/* Delivery Check & Trust Highlights */}
+              <div className="mb-6">
+                <DeliveryCheckCard orderAmount={(selectedVariant?.price || product.variants?.[0]?.price || 0) * displayQuantity} />
               </div>
 
               {/* Benefits and Ingredients Summary */}

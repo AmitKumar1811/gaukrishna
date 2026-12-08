@@ -163,6 +163,30 @@ export const verifyPayment = async (data: { orderId: string; guestSessionId?: st
     }
 };
 
+export interface DeliveryServiceabilityResponse {
+    success: boolean;
+    serviceable: boolean;
+    pincode: string;
+    isOda?: boolean;
+    city?: string;
+    state?: string;
+    prepaidAvailable?: boolean;
+    codAvailable?: boolean;
+    estimatedDays?: string;
+    estimatedDateRange?: string;
+    shippingInfo?: {
+        freeShippingAbove: number;
+        standardFee: number;
+    };
+    message?: string;
+}
+
+export const checkDeliveryServiceability = async (pincode: string): Promise<DeliveryServiceabilityResponse> => {
+    const cleanPincode = String(pincode || '').replace(/\D/g, '').slice(0, 6);
+    const response = await apiClient.get(`${ORDERS}/serviceability/${encodeURIComponent(cleanPincode)}`);
+    return response.data;
+};
+
 export const getAllProducts = async (params?: any) => {
     try {
         const response = await apiClient.get(PRODUCTS, { params });
