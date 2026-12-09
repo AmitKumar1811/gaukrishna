@@ -93,14 +93,45 @@ function findMatchingProducts(query: string, products: CachedProduct[]): CachedP
   return scored.slice(0, 3).map((x) => x.product)
 }
 
+const CHAT_RATE_WINDOW_MS = 60 * 1000
+const CHAT_RATE_MAX_REQUESTS = 30
+const CHAT_MAX_MESSAGE_LENGTH = 500
+const chatRateBuckets = new Map<string, { count: number; resetAt: number }>()
+
+function isRateLimited(req: NextRequest): boolean {
+  const forwarded = req.headers.get('x-forwarded-for')
+  const ip = forwarded ? forwarded.split(',')[0].trim() : 'unknown'
+  const now = Date.now()
+  const existing = chatRateBuckets.get(ip)
+  if (!existing || now > existing.resetAt) {
+    chatRateBuckets.set(ip, { count: 1, resetAt: now + CHAT_RATE_WINDOW_MS })
+    return false
+  }
+  existing.count += 1
+  return existing.count > CHAT_RATE_MAX_REQUESTS
+}
+
 export async function POST(req: NextRequest) {
   try {
+    if (isRateLimited(req)) {
+      return NextResponse.json(
+        { reply: 'Too many messages sent. Please wait a minute and try again.' },
+        { status: 429 },
+      )
+    }
+
     const body = await req.json()
     const rawMessage = String(body?.message || '').trim()
     if (!rawMessage) {
       return NextResponse.json({
         reply: 'Namaste! Please type your question about our A2 Ghee, Chyawanprash, Oils, COD, or order tracking.',
       })
+    }
+    if (rawMessage.length > CHAT_MAX_MESSAGE_LENGTH) {
+      return NextResponse.json(
+        { reply: `Please keep your message under ${CHAT_MAX_MESSAGE_LENGTH} characters.` },
+        { status: 400 },
+      )
     }
 
     const lower = rawMessage.toLowerCase()
@@ -168,7 +199,7 @@ export async function POST(req: NextRequest) {
     if (/\b(contact|agent|human|whatsapp|address|location|office|phone|number|call|email|dhingsara|fatehabad|support|help)\b/i.test(lower)) {
       return NextResponse.json({
         reply:
-          '**Gau Krishna Enterprises**\n• **WhatsApp / Agent:** +91 99969-90290\n• **Call:** +91 97289 30001 (Open Daily till 11 PM)\n• **Address:** 411 Ground Floor, Fatehabad Road, Dhingsara, Fatehabad, Haryana 125053\n• **Email:** gaukrishnaenterprises@gmail.com',
+          '**Gau Krishna (Shree Ram Rasoi Enterprises)**\n• **Call / WhatsApp:** +91-9306411311\n• **Address:** 411 Ground Floor, Fatehabad Road, Dhingsara, Fatehabad, Haryana 125053\n• **Email:** sramrasoienterprises@gmail.com',
         links: [{ label: 'Contact Us Page', href: '/contact' }],
       })
     }

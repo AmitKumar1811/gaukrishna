@@ -58,14 +58,10 @@ async function getBlogs(): Promise<Blog[]> {
     }
 }
 
+import { sanitizeRichHtml } from '@/lib/sanitize-html'
+
 function blogHref(blog: Blog) {
     return `/blogs/${blog.slug || blog._id}`
-}
-
-function normalizeRichHtml(html: string) {
-    return html
-        .replace(/(&nbsp;|&#160;|&#x0*a0;|\u00a0)+/gi, ' ')
-        .replace(/word-break\s*:\s*[^;"']+;?/gi, '')
 }
 
 type BlogFaq = { question: string; answer: string }
@@ -318,7 +314,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                             )}
                             <div
                                 className="prose prose-lg max-w-full overflow-hidden whitespace-normal break-normal [word-break:normal] [overflow-wrap:break-word] text-gray-700 leading-relaxed [&_*]:max-w-full [&_*]:whitespace-normal [&_*]:![word-break:normal] [&_*]:[overflow-wrap:break-word] [&_img]:h-auto"
-                                dangerouslySetInnerHTML={{ __html: normalizeRichHtml(blog.content || '') }}
+                                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(blog.content || '') }}
                             />
 
                             {extras.faqs.length > 0 && (

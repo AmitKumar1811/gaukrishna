@@ -93,10 +93,12 @@ export function InstaReelsSection() {
   }, [])
 
   useEffect(() => {
+    const activeAutoPlayIndex = unmutedIndex ?? 0
     videoRefs.current.forEach((video, idx) => {
       if (!video) return
       const isManuallyPaused = Boolean(pausedMap[idx])
-      if (activeModalIndex !== null || !inView || isManuallyPaused) {
+      const shouldAutoPlay = idx === activeAutoPlayIndex
+      if (activeModalIndex !== null || !inView || isManuallyPaused || !shouldAutoPlay) {
         video.pause()
         return
       }
@@ -144,7 +146,7 @@ export function InstaReelsSection() {
     }
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  })
+  }, [activeModalIndex])
 
   const scrollTrack = (direction: 'left' | 'right') => {
     const track = trackRef.current

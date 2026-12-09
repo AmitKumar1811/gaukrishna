@@ -1,11 +1,16 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 import { Toaster } from 'sonner'
 import { Header } from '@/components/header'
 import { BottomNav } from '@/components/bottom-nav'
 import { FloatingCart } from '@/components/floating-cart'
-import { StoreChatbot } from '@/components/store-chatbot'
+
+const StoreChatbot = dynamic(
+    () => import('@/components/store-chatbot').then((mod) => mod.StoreChatbot),
+    { ssr: false }
+)
 
 export function ClientLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname()

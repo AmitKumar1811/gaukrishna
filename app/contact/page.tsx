@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Footer } from '@/components/footer'
 import { createContact } from '@/app/api/api-service'
 import { IndianPhoneInput } from '@/components/ui/indian-phone-input'
-import { normalizeIndianPhone, validateIndianPhone } from '@/lib/validation'
+import { contactFormSchema, normalizeIndianPhone, validateIndianPhone } from '@/lib/validation'
 
 export default function ContactPage() {
     const [name, setName] = useState('')
@@ -40,13 +40,19 @@ export default function ContactPage() {
         setError(null)
         setSuccess(null)
 
-        const phoneErr = validateIndianPhone(phone)
-        if (phoneErr) {
-            setPhoneError(phoneErr)
-        }
-
-        if (!name.trim() || !email.trim() || !subject.trim() || !message.trim() || phoneErr) {
-            setError(phoneErr || 'Please fill in all fields.')
+        const parsed = contactFormSchema.safeParse({
+            name,
+            email,
+            phone,
+            subject,
+            message,
+        })
+        if (!parsed.success) {
+            const firstIssue = parsed.error.issues[0]
+            if (firstIssue?.path?.[0] === 'phone') {
+                setPhoneError(firstIssue.message)
+            }
+            setError(firstIssue?.message || 'Please check the form fields.')
             return
         }
 

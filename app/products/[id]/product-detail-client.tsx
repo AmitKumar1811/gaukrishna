@@ -13,12 +13,7 @@ import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
 import { OneClickBuyButton } from '@/components/product/one-click-buy-button'
 import { DeliveryCheckCard } from '@/components/product/delivery-check-card'
 import { toast } from 'sonner'
-
-function normalizeRichHtml(html: string): string {
-  return html
-    .replace(/(&nbsp;|&#160;|&#x0*a0;|\u00a0)+/gi, ' ')
-    .replace(/word-break\s*:\s*[^;"']+;?/gi, '')
-}
+import { sanitizeRichHtml as normalizeRichHtml } from '@/lib/sanitize-html'
 
 interface ProductDetailClientProps {
   productId: string

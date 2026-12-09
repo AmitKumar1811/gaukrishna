@@ -1,3 +1,5 @@
+import { z } from 'zod'
+
 export function normalizeIndianPhone(value: string): string {
   const digits = (value || '').replace(/\D/g, '')
   if (digits.length === 12 && digits.startsWith('91')) {
@@ -33,3 +35,31 @@ export function validateIndianPhone(phone: string): string | undefined {
   }
   return undefined
 }
+
+export const contactFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Name must be at least 2 characters')
+    .max(120, 'Name must be under 120 characters'),
+  email: z.string().trim().email('Please enter a valid email address'),
+  phone: z
+    .string()
+    .trim()
+    .superRefine((val, ctx) => {
+      const err = validateIndianPhone(val)
+      if (err) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: err })
+      }
+    }),
+  subject: z
+    .string()
+    .trim()
+    .min(2, 'Subject must be at least 2 characters')
+    .max(200, 'Subject must be under 200 characters'),
+  message: z
+    .string()
+    .trim()
+    .min(5, 'Message must be at least 5 characters')
+    .max(5000, 'Message must be under 5000 characters'),
+})

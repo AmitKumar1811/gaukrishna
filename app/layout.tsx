@@ -1,15 +1,10 @@
 import React from "react"
 import type { Metadata } from 'next'
-import Script from 'next/script'
-import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import { CartProvider } from '@/lib/cart-context'
 import StoreProvider from './StoreProvider'
 import { ClientLayout } from './client-layout'
 import { Analytics } from "@vercel/analytics/next"
-
-const _geist = Geist({ subsets: ['latin'] })
-const _geistMono = Geist_Mono({ subsets: ['latin'] })
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
 
@@ -79,7 +74,6 @@ export const metadata: Metadata = {
       'Pure A2 Gir Cow Ghee, Ram Rasoi Chyawanprash, Virgin Coconut Oil & Wood Pressed Groundnut Oil from Dhingsara, Haryana.',
     images: ['/images/a2-ghee.webp'],
   },
-  generator: 'v0.app',
   icons: {
     icon: '/favicon.jpg',
     apple: '/favicon.jpg',
@@ -103,7 +97,6 @@ export default function RootLayout({
             <ClientLayout>{children}</ClientLayout>
           </CartProvider>
         </StoreProvider>
-        <Script src="https://sdk.cashfree.com/js/v3/cashfree.js" strategy="afterInteractive" />
         <Analytics />
       </body>
     </html>

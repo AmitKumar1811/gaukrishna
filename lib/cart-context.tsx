@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { toast } from 'sonner'
 import { clearCart as apiClearCart, checkStock, getProductById } from '../app/api/api-service'
 import { extractProductImageUrl, getProductById as getStaticProductById } from './products'
@@ -126,7 +126,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items, mounted])
 
-  const addToCart = async (newItem: CartItem) => {
+  const addToCart = useCallback(async (newItem: CartItem) => {
     if (newItem.quantity <= 0) return
     setItems((prevItems) => {
       const existingItem = prevItems.find(
@@ -147,9 +147,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       return [...prevItems, newItem]
     })
-  }
+  }, [])
 
-  const removeFromCart = async (productId: string, variantId: string) => {
+  const removeFromCart = useCallback(async (productId: string, variantId: string) => {
     setItems((prevItems) =>
       prevItems.filter(
         (item) => !(item.productId === productId && item.variantId === variantId)
@@ -161,9 +161,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       delete next[productId]
       return next
     })
-  }
+  }, [])
 
-  const updateQuantity = async (productId: string, variantId: string, quantity: number) => {
+  const updateQuantity = useCallback(async (productId: string, variantId: string, quantity: number) => {
     if (quantity <= 0) {
       await removeFromCart(productId, variantId)
       return
@@ -176,16 +176,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           : item
       )
     )
-  }
+  }, [removeFromCart])
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
     if (token && token !== 'null' && token !== 'undefined') {
       apiClearCart().catch((error) => console.error('Failed to clear API cart:', error))
     }
     setItems([])
     setStockStatus({})
-  }
+  }, [])
 
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
   const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
@@ -271,22 +271,25 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         s.availableStock < s.requestedQuantity)
   )
 
+  const contextValue = useMemo(
+    () => ({
+      items,
+      isLoaded: mounted,
+      stockStatus,
+      hasStockIssues,
+      addToCart,
+      removeFromCart,
+      updateQuantity,
+      clearCart,
+      syncCart,
+      totalItems,
+      totalPrice,
+    }),
+    [items, mounted, stockStatus, hasStockIssues, addToCart, removeFromCart, updateQuantity, clearCart, syncCart, totalItems, totalPrice]
+  )
+
   return (
-    <CartContext.Provider
-      value={{
-        items,
-        isLoaded: mounted,
-        stockStatus,
-        hasStockIssues,
-        addToCart,
-        removeFromCart,
-        updateQuantity,
-        clearCart,
-        syncCart,
-        totalItems,
-        totalPrice,
-      }}
-    >
+    <CartContext.Provider value={contextValue}>
       {children}
     </CartContext.Provider>
   )
