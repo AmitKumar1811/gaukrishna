@@ -39,8 +39,8 @@ export async function GET() {
       fetch(`${API_URL}/blogs?limit=500`, { next: { revalidate: 3600 } }),
     ])
 
-    let activeCategoryIds = new Set<string>()
-    let activeCategoryNames = new Set<string>()
+    const activeCategoryIds = new Set<string>()
+    const activeCategoryNames = new Set<string>()
 
     if (prodRes.ok) {
       const prodJson = await prodRes.json()

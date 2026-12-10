@@ -3,10 +3,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { cache } from 'react'
+import { API_URL, SITE_URL, toPlainText } from '@/lib/product-seo'
+import { sanitizeRichHtml } from '@/lib/sanitize-html'
 
-export const dynamic = 'force-dynamic'
-
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.gaukrishna.in').replace(/\/$/, '')
+export const revalidate = 300
 
 type Blog = {
     _id?: string
@@ -21,22 +21,9 @@ type Blog = {
     updatedAt?: string
 }
 
-function toPlainText(html?: string) {
-    if (!html) return ''
-    return html
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/&nbsp;|&#160;/gi, ' ')
-        .replace(/&amp;/gi, '&')
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;|&apos;/gi, "'")
-        .replace(/\s+/g, ' ')
-        .trim()
-}
-
 const getBlog = cache(async (slug: string): Promise<Blog | null> => {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1'
-        const res = await fetch(`${baseUrl}/blogs/${slug}`, { cache: 'no-store' })
+        const res = await fetch(`${API_URL}/blogs/${encodeURIComponent(slug)}`, { next: { revalidate: 300 } })
         if (!res.ok) return null
         return res.json()
     } catch (error) {
@@ -47,8 +34,7 @@ const getBlog = cache(async (slug: string): Promise<Blog | null> => {
 
 async function getBlogs(): Promise<Blog[]> {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://backend-gau.onrender.com/api/v1'
-        const res = await fetch(`${baseUrl}/blogs?limit=12`, { cache: 'no-store' })
+        const res = await fetch(`${API_URL}/blogs?limit=12`, { next: { revalidate: 300 } })
         if (!res.ok) return []
         const data = await res.json()
         return Array.isArray(data?.data) ? data.data : []
@@ -57,8 +43,6 @@ async function getBlogs(): Promise<Blog[]> {
         return []
     }
 }
-
-import { sanitizeRichHtml } from '@/lib/sanitize-html'
 
 function blogHref(blog: Blog) {
     return `/blogs/${blog.slug || blog._id}`

@@ -32,7 +32,6 @@ import {
 import { Input } from "@/components/ui/input"
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-// @ts-ignore
 import { signInWithGoogle } from "@/lib/firebaseAuth"
 import { loginUser, registerUser, forgotPasswordUser, verifyResetOtp, resetPasswordWithOtp, googleLoginUser } from "@/app/api/auth-service"
 
