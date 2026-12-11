@@ -12,21 +12,25 @@ import { toast } from 'sonner'
 const sidebarNavItems = [
     {
         title: 'Account Details',
+        shortTitle: 'Profile',
         href: '/profile',
         icon: User,
     },
     {
         title: 'Order history',
+        shortTitle: 'Orders',
         href: '/profile/orders',
         icon: Package,
     },
     {
         title: 'Addresses',
+        shortTitle: 'Addresses',
         href: '/profile/addresses',
         icon: MapPin,
     },
     {
         title: 'Wishlist',
+        shortTitle: 'Wishlist',
         href: '/profile/wishlist',
         icon: Heart,
     },
@@ -41,6 +45,9 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
     const pathname = usePathname()
     const dispatch = useDispatch()
 
+    const isOrderDetail =
+        Boolean(pathname?.startsWith('/profile/orders/')) && pathname !== '/profile/orders'
+
     const handleLogout = async () => {
         try {
             await logoutUser()
@@ -50,72 +57,96 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
             router.refresh()
         } catch (error) {
             console.error('Logout failed', error)
-            dispatch(logout()) // Force logout on client anyway
+            dispatch(logout())
             router.push('/login')
         }
     }
 
     return (
-        <div className="min-h-screen flex flex-col bg-gray-50/50">
+        <div className="min-h-screen flex flex-col bg-[#f7faf8]">
+            <main className="flex-1 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 pt-4 pb-24 md:py-10 w-full">
+                {/* Mobile App Top Bar + Segmented Pill Navigation (hidden on Order Detail sub-screen) */}
+                {!isOrderDetail && (
+                    <div className="md:hidden mb-4 space-y-3">
+                        <div className="flex items-center justify-between px-0.5">
+                            <h2 className="text-xl font-serif font-bold text-[#143d2e] tracking-tight">
+                                My Account
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-red-600 bg-white border border-red-100 shadow-xs active:scale-95 transition-transform"
+                            >
+                                <LogOut className="h-3.5 w-3.5" />
+                                Logout
+                            </button>
+                        </div>
 
-            <main className="flex-1 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 md:py-10 w-full">
-                <h2 className="text-2xl font-serif font-bold text-[#1a5f48] mb-6 md:hidden">My Account</h2>
-
-                <div className="flex flex-col md:flex-row gap-8">
-                    {/* Mobile Navigation (Horizontal Scroll) */}
-                    <nav className="md:hidden flex gap-2 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 snap-x">
-                        {sidebarNavItems.map((item) => {
-                            const isActive = pathname === item.href
-                            return (
-                                <Link
-                                    key={item.href}
-                                    href={item.href}
-                                    className={`flex flex-col items-center justify-center min-w-[72px] p-2 rounded-xl border transition-all snap-start ${isActive
-                                        ? 'border-[#1a5f48] bg-white shadow-sm text-[#1a5f48]'
-                                        : 'border-gray-200 bg-white text-gray-500 hover:border-gray-300'
-                                        }`}
-                                >
-                                    <item.icon className={`h-5 w-5 mb-1 ${isActive ? 'text-[#1a5f48]' : 'text-gray-400'}`} />
-                                    <span className={`text-[6px] uppercase tracking-wide font-bold text-center leading-tight ${isActive ? 'font-bold' : ''}`}>
-                                        {item.title}
-                                    </span>
-                                </Link>
-                            )
-                        })}
-                        <button
-                            onClick={handleLogout}
-                            className="flex flex-col items-center justify-center min-w-[72px] p-2 rounded-xl border border-gray-200 bg-white text-gray-500 hover:border-red-200 hover:bg-red-50 hover:text-red-600 transition-all snap-start"
+                        <nav
+                            aria-label="Account sections"
+                            className="grid grid-cols-2 gap-2"
                         >
-                            <LogOut className="h-5 w-5 mb-1" />
-                            <span className="text-[10px] uppercase tracking-wide font-medium text-center leading-tight">Log out</span>
-                        </button>
-                    </nav>
+                            {sidebarNavItems.map((item) => {
+                                const isActive =
+                                    item.href === '/profile'
+                                        ? pathname === '/profile'
+                                        : Boolean(pathname?.startsWith(item.href))
+                                return (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${
+                                            isActive
+                                                ? 'border-[#1a5f48] bg-[#1a5f48] text-white shadow-sm'
+                                                : 'border-gray-200/90 bg-white text-gray-700 hover:border-[#1a5f48]/40'
+                                        }`}
+                                    >
+                                        <item.icon
+                                            className={`h-4 w-4 shrink-0 ${
+                                                isActive ? 'text-white' : 'text-[#1a5f48]'
+                                            }`}
+                                        />
+                                        <span className="truncate">{item.shortTitle}</span>
+                                    </Link>
+                                )
+                            })}
+                        </nav>
+                    </div>
+                )}
 
+                <div className="flex flex-col md:flex-row gap-6 lg:gap-8">
                     {/* Desktop Sidebar */}
                     <aside className="hidden md:block w-64 flex-shrink-0">
-                        <h2 className="text-2xl font-serif font-bold text-[#1a5f48] mb-6">My Account</h2>
-                        <div className="bg-white rounded-lg shadow-sm border border-border overflow-hidden">
+                        <h2 className="text-2xl font-serif font-bold text-[#143d2e] mb-6">My Account</h2>
+                        <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 overflow-hidden">
                             <nav className="flex flex-col">
                                 {sidebarNavItems.map((item) => {
-                                    const isActive = pathname === item.href
+                                    const isActive =
+                                        item.href === '/profile'
+                                            ? pathname === '/profile'
+                                            : Boolean(pathname?.startsWith(item.href))
                                     return (
                                         <Link
                                             key={item.href}
                                             href={item.href}
-                                            className={`flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors border-l-4 ${isActive
-                                                ? 'bg-[#dcf0e8] text-[#1a5f48] border-[#1a5f48]'
-                                                : 'text-gray-700 hover:bg-[#dcf0e8] hover:text-[#1a5f48] border-transparent'
-                                                }`}
+                                            className={`flex items-center gap-3 px-4 py-3.5 text-sm font-medium transition-colors border-l-4 ${
+                                                isActive
+                                                    ? 'bg-[#e9f5ef] text-[#1a5f48] border-[#1a5f48] font-semibold'
+                                                    : 'text-gray-700 hover:bg-[#f4faf7] hover:text-[#1a5f48] border-transparent'
+                                            }`}
                                         >
-                                            <item.icon className={`h-4 w-4 ${isActive ? 'opacity-100' : 'opacity-70'}`} />
+                                            <item.icon
+                                                className={`h-4 w-4 ${isActive ? 'opacity-100' : 'opacity-70'}`}
+                                            />
                                             {item.title}
                                         </Link>
                                     )
                                 })}
 
                                 <button
+                                    type="button"
                                     onClick={handleLogout}
-                                    className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors border-l-4 border-transparent hover:border-red-500 text-left"
+                                    className="w-full flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-gray-700 hover:bg-red-50 hover:text-red-700 transition-colors border-l-4 border-transparent hover:border-red-500 text-left cursor-pointer"
                                 >
                                     <LogOut className="h-4 w-4 opacity-70" />
                                     Log out
@@ -124,13 +155,16 @@ export default function ProfileLayout({ children }: ProfileLayoutProps) {
                         </div>
                     </aside>
 
-                    <div className="flex-1 bg-white rounded-lg shadow-sm border border-border p-6 md:p-8 min-h-[500px]">
+                    {/* Content Area: Frameless app canvas on mobile, crisp rounded card on desktop */}
+                    <div className="flex-1 min-w-0 md:bg-white md:rounded-2xl md:shadow-xs md:border md:border-gray-200/80 md:p-8 md:min-h-[520px]">
                         {children}
                     </div>
                 </div>
             </main>
 
-            <Footer />
+            <div className="hidden md:block">
+                <Footer />
+            </div>
         </div>
     )
 }
