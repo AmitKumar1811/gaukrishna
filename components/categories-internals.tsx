@@ -9,7 +9,6 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { iconMap } from '@/lib/fallback-data'
-import { hasValidToken } from '@/lib/cashfree-checkout'
 
 export type CategoryItem = {
   icon: typeof LayoutGrid
@@ -287,22 +286,25 @@ function ProductTile({ product }: { product: DisplayProduct }) {
     }
   }
 
-  const handleBuyNow = (e: React.MouseEvent) => {
+  const handleBuyNow = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
     if (isOutOfStock) {
       toast.error('This product is currently out of stock')
       return
     }
-    const maxQty = typeof product.stock === 'number' ? Math.min(Math.max(1, cartQuantity), product.stock) : Math.max(1, cartQuantity)
-    const checkoutUrl = `/checkout?type=buynow&productId=${product.id}&quantity=${maxQty}`
-
-    if (!hasValidToken()) {
-      router.push(`/login?redirect=${encodeURIComponent(checkoutUrl)}`)
-      return
+    if (cartQuantity === 0) {
+      await addToCart({
+        productId: String(product.id),
+        variantId: cartItem?.variantId || 'default',
+        productName: product.name,
+        size: product.weight || 'Standard',
+        price: product.price,
+        quantity: 1,
+        image: product.image,
+      })
     }
-
-    router.push(checkoutUrl)
+    router.push('/cart')
   }
 
   return (

@@ -9,8 +9,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 
 import { getProductBySlug } from '@/app/api/api-service'
-import { triggerCashfreeOneClick } from '@/lib/cashfree-checkout'
-import { OneClickBuyButton } from '@/components/product/one-click-buy-button'
 import { DeliveryCheckCard } from '@/components/product/delivery-check-card'
 import { toast } from 'sonner'
 import { sanitizeRichHtml as normalizeRichHtml } from '@/lib/sanitize-html'
@@ -29,7 +27,6 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
     initialProduct?.variants?.[0] ?? null
   )
   const [addedToCart, setAddedToCart] = useState(false)
-  const [buyNowLoading, setBuyNowLoading] = useState(false)
   const [selectedQty, setSelectedQty] = useState(1)
   const [isLoading, setIsLoading] = useState(!initialProduct)
   const [isZoomed, setIsZoomed] = useState(false)
@@ -208,25 +205,18 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
     }
     if (selectedVariant && product) {
       const targetQuantity = typeof availableStock === 'number' ? Math.min(displayQuantity, availableStock) : displayQuantity
-      const variantParam = selectedVariant.id && selectedVariant.id !== 'default'
-        ? `&variantId=${encodeURIComponent(selectedVariant.id)}`
-        : ''
-      const fallbackUrl = `/checkout?type=buynow&productId=${product.id}&quantity=${targetQuantity}${variantParam}`
-
-      setBuyNowLoading(true)
-      try {
-        await triggerCashfreeOneClick({
-          productId: String(product.id),
+      if (cartQuantity === 0) {
+        await addToCart({
+          productId: product.id,
+          variantId: selectedVariant.id,
+          productName: product.name,
+          size: selectedVariant.size,
+          price: selectedVariant.price,
           quantity: targetQuantity,
-          isBuyNow: true,
-          onSuccessRedirect: (url) => router.push(url),
-          onFallbackToCheckout: () => router.push(fallbackUrl),
+          image: product.image || product.images?.[0],
         })
-      } catch (err: any) {
-        toast.error(err?.response?.data?.message || err?.message || 'Unable to start 1-click checkout')
-      } finally {
-        setBuyNowLoading(false)
       }
+      router.push('/cart')
     }
   }
 
@@ -544,13 +534,15 @@ export function ProductDetailClient({ productId, initialProduct = null }: Produc
                   </Button>
                 </div>
 
-                <OneClickBuyButton
+                <Button
+                  type="button"
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  loading={buyNowLoading}
-                  label="BUY NOW"
-                  loadingLabel="OPENING CHECKOUT..."
-                />
+                  size="lg"
+                  className="w-full bg-[#143d2e] text-white hover:bg-[#0f2f23] font-bold h-12 min-h-[48px] py-3 text-sm tracking-wider uppercase rounded-full transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {isOutOfStock ? 'Out of Stock' : 'Buy Now'}
+                </Button>
               </div>
 
               {/* Delivery Check & Trust Highlights */}

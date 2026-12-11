@@ -302,6 +302,8 @@ function CheckoutForm() {
         if (list.length > 0) {
           const defaultAddr = list.find((a: any) => a.isDefault)
           setSelectedAddressId(defaultAddr ? (defaultAddr._id || defaultAddr.id) : (list[0]._id || list[0].id))
+        } else {
+          setShowAddressForm(true)
         }
       } catch (error) {
         console.error('Failed to fetch addresses', error)
@@ -570,18 +572,39 @@ function CheckoutForm() {
       return
     }
 
+    const cleanSelectedPhone = normalizeIndianPhone(selectedAddress.phone || '')
+    const cleanSelectedPincode = String(selectedAddress.pincode || '').replace(/\D/g, '').slice(0, 6)
+    if (!/^[6-9]\d{9}$/.test(cleanSelectedPhone)) {
+      const msg = 'Selected address has an invalid 10-digit mobile number. Please edit the address.'
+      setCheckoutError(msg)
+      toast.error(msg)
+      return
+    }
+    if (!/^\d{6}$/.test(cleanSelectedPincode)) {
+      const msg = 'Selected address has an invalid 6-digit pincode. Please edit the address.'
+      setCheckoutError(msg)
+      toast.error(msg)
+      return
+    }
+    if (!String(selectedAddress.addressLine1 || selectedAddress.address || '').trim() || !String(selectedAddress.city || '').trim() || !String(selectedAddress.state || '').trim()) {
+      const msg = 'Selected address is incomplete (missing street, city, or state). Please edit the address.'
+      setCheckoutError(msg)
+      toast.error(msg)
+      return
+    }
+
     const normalizedAddress = {
       type: selectedAddress.type || 'Home',
       name:
         selectedAddress.name ||
         `${selectedAddress.firstName || ''} ${selectedAddress.lastName || ''}`.trim() ||
         'Customer',
-      phone: normalizeIndianPhone(selectedAddress.phone || ''),
-      addressLine1: selectedAddress.addressLine1 || selectedAddress.address || '',
-      addressLine2: selectedAddress.addressLine2 || selectedAddress.landmark || selectedAddress.area || '',
-      city: selectedAddress.city || '',
-      state: selectedAddress.state || '',
-      pincode: selectedAddress.pincode || '',
+      phone: cleanSelectedPhone,
+      addressLine1: String(selectedAddress.addressLine1 || selectedAddress.address || '').trim(),
+      addressLine2: String(selectedAddress.addressLine2 || selectedAddress.landmark || selectedAddress.area || '').trim(),
+      city: String(selectedAddress.city || '').trim(),
+      state: String(selectedAddress.state || '').trim(),
+      pincode: cleanSelectedPincode,
     }
 
     setPlacingOrder(true)
